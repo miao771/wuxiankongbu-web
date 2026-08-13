@@ -63,13 +63,18 @@ export class StoryRunner {
 
   availableChoices(): DialogueChoice[] {
     const n = this.current()
+    if (!n) return []
     return (n.choices ?? []).filter((c) => !c.cond || c.cond(this.ctx.player))
   }
 
   private enterNode(id: string) {
     this.nodeId = id
     const n = STORY[id]
-    if (!n) return
+    // 缺失节点 → 立即安全终局，避免 A-11 类软锁与 current().lines 崩溃（A-57）
+    if (!n) {
+      this.ended = true
+      return
+    }
     if (n.onEnter) applyStoryEffects(n.onEnter, this.ctx)
     if (n.ending) {
       this.ended = true
@@ -84,7 +89,11 @@ export class StoryRunner {
     if (!c) return
     if (c.effects) applyStoryEffects(c.effects, this.ctx)
     if (c.setFlags) c.setFlags.forEach((f) => (this.ctx.flags[f] = true))
-    if (c.next && STORY[c.next]) this.enterNode(c.next)
+    if (c.next) {
+      // 目标节点缺失 → 安全终局，防止停留在原节点无限循环（A-11 类软锁）
+      if (STORY[c.next]) this.enterNode(c.next)
+      else this.ended = true
+    }
   }
 
   // 是否仍停留在无结局的普通节点（可继续选择）
