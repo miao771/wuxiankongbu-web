@@ -60,6 +60,12 @@ const REGISTRY: Record<string, PortraitMap> = {
   n_nios: { neutral: '/assets/avatars/team/n_nios.png', combat: '/assets/avatars/team/n_nios.png' },
   n_imhotep: { neutral: '/assets/avatars/team/n_imhotep.png', combat: '/assets/avatars/team/n_imhotep.png' },
   n_firemage: { neutral: '/assets/avatars/team/n_firemage.png', combat: '/assets/avatars/team/n_firemage.png' },
+  // —— 北冰洲队代表单位（A-14，comfy-local-t2i，寒地/冰系，冷色调）——
+  beibingzhou_unit: {
+    neutral: '/assets/npcs/beibingzhou_unit.png',
+    combat: '/assets/npcs/beibingzhou_unit.png',
+    calm: '/assets/npcs/beibingzhou_unit.png'
+  },
   // —— 副本原生 / 敌对 NPC ——
   kayako: {
     neutral: '/assets/npcs/kayako.png',
@@ -90,7 +96,11 @@ const REGISTRY: Record<string, PortraitMap> = {
   final_bg: { neutral: '/assets/bg/final_bg.png' },
   final_bg_2: { neutral: '/assets/bg/final_bg_2.png' },
   final_bg_3: { neutral: '/assets/bg/final_bg_3.png' },
-  shushan_guard: { neutral: '/assets/npcs/shushan_guard.png', combat: '/assets/npcs/shushan_guard.png' }
+  shushan_guard: { neutral: '/assets/npcs/shushan_guard.png', combat: '/assets/npcs/shushan_guard.png' },
+  // —— 规则系副本背景（A-17/A-18/A-19，comfy-local-t2i，冷色调诡异）——
+  maze_bg: { neutral: '/assets/bg/maze_bg.png' },
+  traiter_bg: { neutral: '/assets/bg/traiter_bg.png' },
+  cognito_bg: { neutral: '/assets/bg/cognito_bg.png' }
 }
 
 // 情绪回退链：请求的情绪缺失时，依次尝试更中性的情绪，最后落到玩家中立立绘
