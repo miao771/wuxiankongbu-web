@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { usePlayerStore } from '../stores/player'
-import { OTHER_TEAMS, membersOf, TEAM_MOVIE, DUNGEONS } from '../data/lore'
+import { OTHER_TEAMS, membersOf, TEAM_MOVIE, DUNGEONS, DEMON_CHARS } from '../data/lore'
 import { findScenario } from '../data/scenarios'
 import { teamIntel } from '../game/worldSim'
 import { TEAM_TALK } from '../data/dialogues'
@@ -17,10 +17,33 @@ function intelOf(id: string) {
   return intel.value.find((i) => i.id === id)
 }
 
-// 队伍成员独立画像（天神/南炎洲已细化，其余回落到占位名单）
+// 匿名档（W-19 裁定一 (a)）：永久不可接触的纯背景队，UI 显「档案未接触」口径，不补人设
+const ANON_TEAMS = new Set(['dongmei', 'ximei', 'senzhou', 'feizhou'])
+
+// 恶魔队人设已存于 DEMON_CHARS（W-19 裁定二·特例①），archetype 沿中洲对应成员镜像
+const DEMON_ARCHETYPE: Record<string, 'intel' | 'bruiser' | 'cultivation' | 'tech' | 'balanced'> = {
+  d_zhengzha: 'bruiser',
+  d_chuxuan: 'intel',
+  d_zhaoyingkong: 'bruiser',
+  d_zhangheng: 'tech',
+  d_lingdian: 'bruiser'
+}
+
+// 队伍成员独立画像（天神/南炎洲已细化；恶魔队读 DEMON_CHARS；匿名四队走占位口径）
 function membersFor(teamId: string) {
   const rich = membersOf(teamId)
   if (rich.length) return rich
+  if (teamId === 'demon') {
+    return DEMON_CHARS.filter((c) => c.team === 'demon').map((c) => ({
+      id: c.id,
+      team: c.team,
+      name: c.name,
+      role: c.role,
+      personality: c.note,
+      archetype: DEMON_ARCHETYPE[c.id] ?? 'balanced',
+      quote: ''
+    }))
+  }
   const t = OTHER_TEAMS.find((x) => x.id === teamId)
   return (t?.members ?? []).map((name) => ({
     id: teamId + '_' + name,
@@ -80,7 +103,7 @@ function openTalk(teamId: string) {
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="font-display font-semibold text-bone">{{ t.name }}</div>
-            <div class="mb-1 text-[11px] text-emberlit/75">{{ t.role }}</div>
+            <div class="mb-1 text-[11px] text-emberlit/75">{{ ANON_TEAMS.has(t.id) ? '档案未接触' : t.role }}</div>
             <span
               v-if="TEAM_MOVIE[t.id]"
               class="chip !px-1.5 !py-0 !text-[10px] chip-gold"
@@ -102,8 +125,8 @@ function openTalk(teamId: string) {
         </div>
         <p class="text-[11px] leading-relaxed text-bone/55">{{ t.desc }}</p>
 
-        <!-- 队员画像 -->
-        <div class="mt-2 space-y-1.5">
+        <!-- 队员画像（匿名四队显「档案未接触」口径，不补人设） -->
+        <div v-if="!ANON_TEAMS.has(t.id)" class="mt-2 space-y-1.5">
           <div
             v-for="m in membersFor(t.id)"
             :key="m.id"
@@ -117,6 +140,13 @@ function openTalk(teamId: string) {
               {{ m.personality }}
             </div>
           </div>
+        </div>
+        <div
+          v-else
+          class="mt-2 space-y-1 rounded-lg border border-rust/40 bg-black/20 px-2 py-1.5 text-[11px] leading-relaxed"
+        >
+          <div class="text-bone/45">仅存战力估算（见右侧读数）</div>
+          <div class="text-bone/35">（不同盒子宇宙，情报不可得）</div>
         </div>
 
         <div
