@@ -78,8 +78,11 @@ export const SCENARIOS: Scenario[] = [
             next: 'attic'
           },
           {
-            label: '进入地下室（精神）',
-            check: { attr: 'spi', difficulty: 55 },
+            // 意志检定（§2.6 第4节「对抗恐惧 / 魅惑 / 心魔诱惑」类）：怨气直冲心神，成败关乎「守不守得住自己」。
+            // 标 will:true 后引擎改用 effectiveWill（spi + 基因锁加成 − 心魔惩罚）判定、显示为「意志」，失败滋长心魔。
+            // 基线（基因锁0/心魔0）effectiveWill === spi，故 difficulty 无需重算；纯侦察类 spi 检定不得标 will（A-21）。
+            label: '进入地下室（意志）',
+            check: { attr: 'spi', difficulty: 55, will: true },
             resultText: '你强压心悸推门，浓郁的怨气扑面却未击溃心神。',
             failText: '怨气如针扎入脑海，你惨叫着跌出门外。',
             failEffects: [{ kind: 'damage', value: 18 }],
@@ -1208,8 +1211,9 @@ SCENARIOS.push({
       ],
       choices: [
         {
+          // 意志检定：对抗怯意（failText「喉头发紧…泄了半分气势」＝恐惧压过心神），非侦察统筹。
           label: '（以眼神回敬，抬枪瞄准）',
-          check: { attr: 'spi', difficulty: 60 },
+          check: { attr: 'spi', difficulty: 60, will: true },
           delegatable: true,
           resultText: '你没接话，只是把枪口稳稳对上那道能量签名——空气里的敌意瞬间绷紧。',
           failText: '你喉头发紧，那句狠话卡在齿间，反倒泄了半分气势。',
@@ -1298,8 +1302,9 @@ SCENARIOS.push({
           next: 'blackgate'
         },
         {
-          label: '锤炼意志（精神）',
-          check: { attr: 'spi', difficulty: 62 },
+          // 意志检定：魔戒魅惑是全作最典型的「对抗诱惑」，原 label 已自名「锤炼意志」却走裸 spi，属漏标。
+          label: '锤炼意志，压下魔戒的渴望（意志）',
+          check: { attr: 'spi', difficulty: 62, will: true },
           resultText: '你压下心底被魔戒侵蚀的渴望。',
           failText: '魔戒的低语刺痛神魂。',
           failEffects: [{ kind: 'damage', value: 12 }],
@@ -1387,8 +1392,9 @@ SCENARIOS.push({
       text: '魔戒在怀中发烫。熔岩桥宽得能并排走三人，却也长得出奇——桥那头，半兽人的号角已能听见。',
       choices: [
         {
-          label: '以心神压住魔戒的侵蚀（精神）',
-          check: { attr: 'spi', difficulty: 64 },
+          // 意志检定：对抗魔戒魅惑（failText「差点把它往裂隙外扔」＝被诱惑夺走判断）。
+          label: '以心神压住魔戒的侵蚀（意志）',
+          check: { attr: 'spi', difficulty: 64, will: true },
           delegatable: true,
           resultText: '你把魔戒的渴望死死按在胸口，一步没停地走完长桥。',
           failText: '魔戒的低语钻进脑海，你差点把它往裂隙外扔。',
@@ -1423,8 +1429,9 @@ SCENARIOS.push({
           next: 'mountdoom'
         },
         {
-          label: '静立稳住心神，等魔戒安静（精神）',
-          check: { attr: 'spi', difficulty: 60 },
+          // 意志检定：对抗魔戒魅惑（「让魔戒的躁动沉进肺腑」＝压住诱惑）。与 escort1 为互斥分叉，单轮只遇其一。
+          label: '静立稳住心神，等魔戒安静（意志）',
+          check: { attr: 'spi', difficulty: 60, will: true },
           delegatable: true,
           resultText: '你在裂隙前站定，让魔戒的躁动沉进肺腑——它终于不再拽你了。',
           failText: '你站得太久，半兽人的箭已到了弦上。',
@@ -1517,8 +1524,9 @@ SCENARIOS.push({
       text: '焦黑的山体喷吐硫烟，裂隙在脚下翻涌。无论你从哪条路汇来，此刻都站在了同一道山脊上——半兽人的号角自四方响起，而天神队的成员，已先你一步立在了山巅。',
       choices: [
         {
-          label: '把魔戒按进裂隙边缘（精神）',
-          check: { attr: 'spi', difficulty: 64 },
+          // 意志检定：末狱销毁前的最后一次魅惑反扑（failText「侵蚀在最后一刻反扑，你差点松手」）。
+          label: '把魔戒按进裂隙边缘（意志）',
+          check: { attr: 'spi', difficulty: 64, will: true },
           delegatable: true,
           resultText: '你蹲下身，将魔戒抵在裂隙边沿，滚烫的硫光映亮了你的脸。',
           failText: '魔戒的侵蚀在最后一刻反扑，你差点松手。',
@@ -1559,8 +1567,9 @@ SCENARIOS.push({
       ],
       choices: [
         {
+          // 意志检定：对抗怯意（resultText 自陈「差距可以追，但怯意不能露」，failText「手背了一瞬」）。
           label: '（以眼神接下战书，握紧武器）',
-          check: { attr: 'spi', difficulty: 62 },
+          check: { attr: 'spi', difficulty: 62, will: true },
           delegatable: true,
           resultText: '你没退，只是把武器握得更紧——差距可以追，但怯意不能露。',
           failText: '你的手背了一瞬，被宋天尽收眼底。',
@@ -2124,8 +2133,9 @@ SCENARIOS.push({
       text: '你躲在安全的角落，看东方泛起鱼肚白。死神的步伐，似乎停在了黎明前。',
       choices: [
         {
-          label: '守住最后清醒（精神）',
-          check: { attr: 'spi', difficulty: 62 },
+          // 意志检定：对抗死神侵蚀下的恐惧（「咬牙撑过最后的侵蚀」/失败「脱力昏死」），非侦察统筹。
+          label: '守住最后清醒（意志）',
+          check: { attr: 'spi', difficulty: 62, will: true },
           resultText: '你咬牙撑过最后的侵蚀，晨光刺破云层。',
           failText: '你在最后一刻脱力昏死，所幸死神已退。',
           failEffects: [{ kind: 'damage', value: 10 }]
