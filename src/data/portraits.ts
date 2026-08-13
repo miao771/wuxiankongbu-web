@@ -64,7 +64,7 @@ const REGISTRY: Record<string, PortraitMap> = {
   kayako: {
     neutral: '/assets/npcs/kayako.png',
     combat: '/assets/npcs/kayako_combat.png',
-    angry: '/assets/npcs/kayako.png',
+    angry: '/assets/npcs/kayako_angry.png',
     calm: '/assets/npcs/kayako.png'
   },
   tyrant: { neutral: '/assets/npcs/tyrant.png', combat: '/assets/npcs/tyrant.png' },
