@@ -649,3 +649,82 @@ export const DROP_CEREMONY: DialogueLine[] = [
   { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（远处有动静。不是欢迎，是某种「活物」察觉了你的存在。你低头看自己的手——还在，至少这一刻还在。）', side: 'center' },
   { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'combat', text: '（主神最后一句在脑子里回响："活下来，你才有机会问为什么。"——好。先活。）', side: 'right' }
 ]
+
+// ============================================================================
+// P-29（续）· 副本专属冷开场（SCENARIO_COLD_OPEN）
+// 承接 DROP_CEREMONY 的「醒来」之后：按副本 id 给一段专属感官错位——让玩家
+// 明确「我不在那片虚空了，我正站在某段别人的噩梦里」。纯氛围、零任务简报、零剧透。
+// 引擎在 DROP_CEREMONY 之后、副本场景首帧时按 scenario.id 取 SCENARIO_COLD_OPEN[id] 浮现。
+// 覆盖：MISSION_ORDER 14 主线 + SIDE_SCENARIOS 3 支线。键名与 scenarios.ts 完全一致。
+// ============================================================================
+
+export const SCENARIO_COLD_OPEN: Record<string, DialogueLine[]> = {
+  re: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（空气里有一股铁锈混着腐甜的味道。墙纸在潮气里卷边，远处某处传来金属被慢慢掰弯的呻吟。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这地方曾经有人住。现在住的东西，不睡在床上。）', side: 'right' }
+  ],
+  juon: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（木质楼梯在脚下咯吱，像有人在你身后同时下楼。空气里那股腐甜，比记忆里任何地方都旧。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这屋子记得每一个死在这里的人。它好像……也记住了我。）', side: 'right' }
+  ],
+  death: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（你站在一节车厢里，一切正常得可笑——直到你看见自己的倒影，比你慢了半拍才抬头。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（主神说过，死亡会从最寻常处降临。那我现在站的，是不是就是「最寻常处」？）', side: 'right' }
+  ],
+  alien: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（金属舱壁在呼吸。某种湿冷的东西在暗处的管道里爬行，你听得出它比你更熟悉这条路。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这里没有风，可脊背的汗是凉的。这艘船，早就不属于活人了。）', side: 'right' }
+  ],
+  jurassic: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（泥土和蕨类的腥气扑面。远处一声低频的吼，震得你脚下的地面先一步读懂了恐惧。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这些不是布景。它们是真的，而且它们饿了。）', side: 'right' }
+  ],
+  mummy: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（风沙从石缝里钻进来，像有手指在试探你有没有气。墙上的象形文字，眼睛好像跟着你转。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（古城埋了千年，却像刚合上眼在等谁推开这扇门——比如我。）', side: 'right' }
+  ],
+  re2: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（街道空得过分。玻璃碎了一地，远处有拖行的脚步，节奏不像赶路，像在觅食。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（整座城的人，一夜之间都变成了同一种东西。我得在它们认出「活物」之前，先认出路。）', side: 'right' }
+  ],
+  alien2: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（殖民地的灯一盏盏自己亮起，又自己灭。通风管深处，有细密的多只脚的摩擦声在靠近。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这里的人本来有几百个。现在能回答我的，只剩墙上的血迹。）', side: 'right' }
+  ],
+  starship: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（沙地远处隆起一片会移动的黑潮。那不是军队，是一张铺向地平线的嘴。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（子弹打不穿「数量」本身。主神把我丢进这张嘴里，看我能不能吐出来。）', side: 'right' }
+  ],
+  lotr: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（冷雾裹着古树的气息。你脚边的溪水映出的不是你的脸，是某个更古老的东西掠过。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这片土地比任何副本都老。它不在乎我是谁，只在乎我挡不挡路。）', side: 'right' }
+  ],
+  transformers: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（天际线在火光里坍塌。钢铁巨人在楼宇间翻身，每一次落地都让「战争」有了重量。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这不是电影。这些铁皮真的会死，也会让我死。）', side: 'right' }
+  ],
+  dbz: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（纯白的走廊干净得没有影子。尽头有某种「被造出来」的东西，正在等一个能问它问题的人。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（这里静得能听见自己的心跳。可这地方，好像本不该有「人」来。）', side: 'right' }
+  ],
+  shushan: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（云海在脚下翻涌，山岩悬浮半空。一道剑光擦过耳际——不是警告，是这片天地的呼吸方式。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（修真者的「高维」不是比喻。空气本身，就在用我看不懂的语法写字。）', side: 'right' }
+  ],
+  final: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（你站在一道边界前。边界这边是所有的「副本」，那边是一行你一直以为是隐喻、其实从未是隐喻的字。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（原来我走过的每一处恐怖，都是同一只盒子的内壁。现在，我摸到边了。）', side: 'right' }
+  ],
+  maze: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（六面墙在你身后合拢，没有门，没有光，只有你自己的呼吸被弹回来。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（困住我的不是墙。是某个想看我怎么选的人。）', side: 'right' }
+  ],
+  traiter: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（一间屋，一扇门，另一个「你」坐在对面。TA 笑得和你一模一样，却先一步说出了你没说的话。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（如果门只能出去一个，我得先确定——对面那个，是不是更像「我」。）', side: 'right' }
+  ],
+  cognito: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（桌上摊开的手稿自己改写着字。你一读懂，世界就跟着歪了一寸。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（认知一旦被污染，连「我在哪里」都成了可疑的命题。）', side: 'right' }
+  ]
+}
