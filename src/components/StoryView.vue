@@ -50,9 +50,13 @@ const legacy = ink.value
 const tick = ref(0)
 const finished = ref(false)
 
+// 回退安全态：ink 编译失败且 legacy 无对应节点（如仅 ink 投放的剧情 id 无 STORY 节点）时，
+// legacy.current() 为 undefined，须守卫避免 `undefined.lines` 渲染崩溃（A-56）
+const legacyBroken = computed(() => !!legacy && !legacy.current())
+
 const lines = computed(() => {
   tick.value
-  return ink.value ? ink.value.lines : (legacy?.current().lines ?? [])
+  return ink.value ? ink.value.lines : (legacy?.current()?.lines ?? [])
 })
 const choices = computed(() => {
   tick.value
@@ -89,7 +93,15 @@ function done() {
       ink 脚本编译失败，已回退：{{ inkError }}
     </p>
 
+    <p v-if="legacyBroken" class="border-b border-blood/50 px-4 py-2 text-[11px] text-blood">
+      ⚠ 该剧情缺少回退数据（无对应 STORY 节点），已安全跳过以防卡死。
+    </p>
+
     <DialogueBox :key="tick" :lines="lines" :title="title ?? '支线剧情'" @finished="onFinished" />
+
+    <div v-if="legacyBroken && !ended" class="border-t border-rust/70 p-4">
+      <button @click="done" class="btn btn-psi w-full">继续</button>
+    </div>
 
     <div v-if="finished && !ended" class="space-y-2 border-t border-rust/70 p-4">
       <button v-for="(c, i) in choices" :key="i" @click="choose(i)" class="choice">
