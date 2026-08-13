@@ -119,8 +119,8 @@ function spend(ledger: TeamLedger) {
 // 基因锁推进：按"经历周期数"做阶梯式解锁（高战队伍起点已高，继续随周期爬升）
 function maybeAdvanceGeneLock(ledger: TeamLedger) {
   if (ledger.geneLock >= 5) return
-  // 每 2~3 个周期有概率再突破一层（纯成长曲线，非剧情触发）
-  const threshold = 6 - ledger.geneLock * 0 + 2 // 越接近 5 越难
+  // 层级越高（越接近 5）突破所需周期越长 → 差异化成长（原 `geneLock * 0` 恒 0 使阈值恒为 8，失去按层递增难度）
+  const threshold = ledger.geneLock + 2
   if (ledger.cyclesSurvived > 0 && ledger.cyclesSurvived % threshold === 0 && Math.random() < 0.7) {
     ledger.geneLock = Math.min(5, ledger.geneLock + 1)
   }
