@@ -471,3 +471,148 @@ export const XINMO_COMBAT_BREAK: Record<number, string[]> = {
     '这不是更稳，是赌注更大——你站得越高，它离你的手越近。'
   ]
 }
+
+// ============================================================================
+// P-28 · 战斗演出语音（沉浸感补完）
+// 解决「点几下选择就进战斗棋盘、没有演出」的体验断层：战棋内各关键 beat
+// 浮现玩家内心独白 / 旁白 / 队友对白。文本层在此就位，渲染由引擎在
+// GridCombatView 的对应事件钩子消费（派单见 ITERATION_BACKLOG.md [ENGINE]）。
+// 纪律：不写死数值/规则；不写"队友死亡"（按惩罚梯度 抹杀>阵亡>轮回，
+//       战斗内只到"替你挡下致命一击、倒下"，真实结算归引擎）；不越权改战斗逻辑/UI。
+// key = 引擎钩子名（combatEnter / geneLockBreak / protectAlly / allyProtectsYou /
+//       allyHurt / playerHurt / rescueAlly / killEnemy / combatWin / combatLose /
+//       xinmoInCombat），引擎按 beat 取 DialogueLine[] 逐行浮现。
+// ============================================================================
+
+/** 战斗内通用 beat → 演出文本（玩家视角独白 + 旁白）。 */
+export const COMBAT_VOICE: Record<string, DialogueLine[]> = {
+  // 进入棋盘：承接探索/抉择，避免"突兀落子"
+  combatEnter: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（视野收拢成方格。脚下的地面忽然有了重量，空气里每一道气流都成了可计算的线。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '来了。把杂念留在格子外面——这一局，只算活路。', side: 'right' }
+  ],
+  // 基因锁突破：复用 GENE_LOCK_BREAK_NARRATION 精神，给玩家视角短句
+  geneLockBreak: [
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'combat', text: '（有什么在骨头里炸开。不是力量，是「不再犹豫」本身。）', side: 'right' },
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（基因锁又破了一层。你听见自己的心跳从很远的地方传回来——中间隔着那层从前不敢碰的东西。）', side: 'center' }
+  ],
+  // 你为队友挡下攻击
+  protectAlly: [
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'combat', text: '（横移半步，把那道来势挡在身前。）这一下，我替你接了。', side: 'right' }
+  ],
+  // 队友为你挡下 / 救援
+  allyProtectsYou: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（一道身影先于你撞开火线。你听见布料撕裂，和她/他落地时的闷响。）', side: 'center' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（牙关一紧。）……谁让你挡的。', side: 'right' }
+  ],
+  // 队友受伤，你的内心独白
+  allyHurt: [
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（血溅到我脸上的时候，时间慢了半拍。不能停。停了就真完了。）', side: 'right' }
+  ],
+  // 你受伤，内心独白
+  playerHurt: [
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'combat', text: '（疼。但疼是好消息——说明我还在这儿，还能动。）', side: 'right' }
+  ],
+  // 你救起倒下的队友
+  rescueAlly: [
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（把 TA 拖到掩体后，按住伤口。）别睡。我带你出去。', side: 'right' }
+  ],
+  // 击杀
+  killEnemy: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（目标静止。棋盘上少了一格威胁，你多了一瞬喘息。）', side: 'center' }
+  ],
+  // 战斗胜利
+  combatWin: [
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（棋盘重新变回房间。腿有点软，但我们都还站着。）', side: 'right' }
+  ],
+  // 战斗失败 / 濒死（旁白，不写死）
+  combatLose: [
+    { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（视线边缘开始发白。这一局，你输了——但主神空间从不立刻收走输家。）', side: 'center' }
+  ],
+  // 战斗中心魔低语（联动 XINMO_COMBAT_BREAK / XINMO_TIER_MID·HIGH；心魔已点燃时浮现）
+  xinmoInCombat: [
+    { speaker: '心魔', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（开火前它先替你数完了弹道。你分不清那是预判，还是它递来的手。）', side: 'left' },
+    { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'combat', text: '（压下去。现在不是分你我的地方。）', side: 'right' }
+  ]
+}
+
+/** 单名队友在战斗中的守护/受伤演出。key = 队友 id（同 COMPANION_TALK）。 */
+export interface CompanionCombatLines {
+  youProtect: DialogueLine[]   // 你为 TA 挡下攻击时，TA 的反应
+  protectYou: DialogueLine[]   // TA 为你挡下/救援时，TA 的台词
+  hurt: DialogueLine[]         // TA 受伤时，TA 的台词
+  sacrifice: DialogueLine[]    // TA 替你挡下致命一击、倒下时
+}
+
+export const COMPANION_COMBAT_LINES: Record<string, CompanionCombatLines> = {
+  zhao: {
+    youProtect: [
+      { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'neutral', text: '（她侧身避开你挡出的那一下，眉头一皱。）我说过——别挡在我前面。近身的事，交给我。', side: 'left' }
+    ],
+    protectYou: [
+      { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'combat', text: '（她鬼魅般切到你与火线之间，反手一格把你推开。）这一下，记在浣熊市那次上了。', side: 'left' }
+    ],
+    hurt: [
+      { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'combat', text: '（血从肋间渗出来，她却笑了。）没事。还能站，就还能近身。', side: 'left' }
+    ],
+    sacrifice: [
+      { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'neutral', text: '（她没躲。那一下本该落在你身上。她替你接了，膝盖一软，单膝跪进格子里。）……这次，换我了。', side: 'left' }
+    ]
+  },
+  lingdian: {
+    youProtect: [
+      { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'calm', text: '（他透过准星看见你替他挡的弹道，指节一紧。）下一枪，我会打在你指的地方。别指错。', side: 'left' }
+    ],
+    protectYou: [
+      { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'calm', text: '（枪声响在你耳边，他站在你和狙点之间。）我只开一枪。这一枪，是替你挡的。', side: 'left' }
+    ],
+    hurt: [
+      { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'neutral', text: '（肩头一沉，他闷哼半声，重新架枪。）没事。手还能扣扳机。', side: 'left' }
+    ],
+    sacrifice: [
+      { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'neutral', text: '（他把你按进掩体，自己留在火线那侧。最后一眼从瞄准镜后抬起。）告诉你——我信你站的位置。', side: 'left' }
+    ]
+  },
+  zhanlan: {
+    youProtect: [
+      { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '（她"看"到你替她挡下的死法，瞳孔一缩。）你……你看得见那道轨迹？谢谢你，又替我压住一次。', side: 'left' }
+    ],
+    protectYou: [
+      { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '（她闭眼，像在"扫"过你周围的死亡可能，把你往安全格推。）我看得见你下一步会怎么死——所以，往这边走。', side: 'left' }
+    ],
+    hurt: [
+      { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '（她按住伤口，指尖发白。）没事，我"看"过更糟的。还能帮你盯着没发生的死法。', side: 'left' }
+    ],
+    sacrifice: [
+      { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '（她没躲开那道她早就"看"见的死法——因为它原本指向你。她轻轻笑了。）我帮你压着的那一下……这次，压的是我自己。', side: 'left' }
+    ]
+  },
+  zhang: {
+    youProtect: [
+      { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '（你替他挡下尾刺的横扫，他回头，眼里第一次有了慌。）你别——你比我能扛吗！', side: 'left' }
+    ],
+    protectYou: [
+      { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '（一支箭先于你钉进扑来的影子，他挡在你背后。）我说过，我会守住你的后背。怕血，可你在我前面，我就没空怕了。', side: 'left' }
+    ],
+    hurt: [
+      { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '（他捂着划开的臂，弓弦没松。）小伤。只要还能拉满，就还守得住。', side: 'left' }
+    ],
+    sacrifice: [
+      { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '（他没让你去接那一下。弓臂横在你身前，替你断了去路，也断了那一击。）先锋……我接住了。下次的，也交给我。', side: 'left' }
+    ]
+  },
+  chu: {
+    youProtect: [
+      { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'calm', text: '（你挡下的瞬间，他抬眼，像在重新录入一条数据。）你的存活概率因此上升了 3.7%。理性上，这是划算的。', side: 'left' }
+    ],
+    protectYou: [
+      { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'calm', text: '（他不动声色地移到你与威胁之间，手里的计算没停。）别误会。我评估过，保住你比保住我，对队伍期望收益更高。', side: 'left' }
+    ],
+    hurt: [
+      { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'neutral', text: '（他低头看了眼伤处，继续布算。）不影响判断。继续。', side: 'left' }
+    ],
+    sacrifice: [
+      { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'neutral', text: '（那一下本该留给"最划算的牺牲位"——他替你站了上去。）我的存活率那一行，原本就是 0.00%。由我接，期望收益最大。别浪费这次交换。', side: 'left' }
+    ]
+  }
+}
