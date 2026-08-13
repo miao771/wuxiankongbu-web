@@ -746,3 +746,32 @@ export const SCENARIO_COLD_OPEN: Record<string, DialogueLine[]> = {
     { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（认知一旦被污染，连「我在哪里」都成了可疑的命题。）', side: 'right' }
   ]
 }
+
+/**
+ * 主神空间流言库（W-21 裁定 · WORLDBIBLE.md §10.2 1:1 转录，P-31 实装）。
+ * - 仅转录 world 已落定的 12 条（7 真 T1–T7 / 5 误导 F1–F5），不创作、不删改口径。
+ * - `misleading` 仅供数据保真（UI 渲染层不得显示真伪，玩家自行判断）。
+ * - `gate` 为可见门槛字符串 token，由 engine 的 X-25 解析；无则常显：
+ *   - `outpost`      = 广场前哨入口已可见（T5）
+ *   - `otherTeams`   = 「其它队伍」视图已解锁（T6）
+ *   - `cleared:re`   = re 已通关（T7）
+ *   - `replay`       = 已解锁重温入口（F3）
+ *   - `afterTeamBattle` = 首次团战之后（F5）
+ * - 飘字不署名、不指向任何已定档人物（§10.2 四）；流言非机制必要提示（§10.2 四）。
+ */
+export const PLAZA_RUMORS: { text: string; misleading: boolean; gate?: string }[] = [
+  // ---- 真（T1–T7）----
+  { text: '从副本回来那一下，伤会自己好。广场上没人在这儿死过。', misleading: false },
+  { text: '支线剧情别乱花。想把人从修复舱里捞出来，只认它。', misleading: false },
+  { text: '基因锁不是练出来的。是被逼到墙角那一下，自己开的。', misleading: false },
+  { text: '别指望翻菜单挑关。菜单是给你买东西的，关是主神派给你的。', misleading: false },
+  { text: '广场上那些照面，赢了也不算数——它不往前推任何东西。', misleading: false, gate: 'outpost' },
+  { text: '有几支队伍你连名字都查不到。不是没记录，是你们没在同一个盒子里撞过。', misleading: false, gate: 'otherTeams' },
+  { text: '上一轮有个孤身进洋馆的，出来的时候身边跟了两个人。', misleading: false, gate: 'cleared:re' },
+  // ---- 误导（F1–F5，均须有正典明确反面条款，见 §10.2 表）----
+  { text: '点数攒够了，死人也能买回来——我见过。', misleading: true },
+  { text: '心魔嘛，花钱洗掉就行，跟买属性一个道理。', misleading: true },
+  { text: '重温老副本能刷点。刷够了就不用再进新的了。', misleading: true, gate: 'replay' },
+  { text: '听说给主神足够多的点，就能自己挑下一关去哪。', misleading: true },
+  { text: '有人打完一场团战，队里死掉的那个第二天自己回来了。', misleading: true, gate: 'afterTeamBattle' }
+]
