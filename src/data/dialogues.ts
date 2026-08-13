@@ -97,11 +97,22 @@ export const YINZHOU_TEAM_TALK: DialogueLine[] = [
   { speaker: '湿婆系成员', portrait: portrait('demon_unit', 'neutral'), emotion: 'neutral', text: '毁灭不是终点，是通往神位的阶梯。我们印洲队先于你们倒下，是因为我们更早触到了「门」。你们还在害怕死亡，我们已经把它当成了祈祷。', side: 'right' },
   { speaker: '湿婆系成员', portrait: portrait('demon_unit', 'neutral'), emotion: 'calm', text: '（低声，像在念诵。）主神不是囚笼，是祭坛。你在里面挣扎得越久，献给它的香火就越旺。好好活着，中洲队——你的苦，是我们的供品。', side: 'right' }
 ]
+// P-24 · 北冰洲队跨队对峙（背景强队；寒地作战见长的轮回队伍，lore.ts:46 OTHER_TEAMS id=beibingzhou）。
+// 立绘走 beibingzhou_unit 注册表（待美术产出，见 NEEDS_ART A-14 派单）；口吻承接 W-19 §4.6b 裁定二「(b) 授权最小人设」：
+// 保留 lore.ts 既有「雪娜 / 冰系操控者」两名残线，强度明确弱于天神/恶魔队、对标南炎洲或更低；
+// 严禁基因锁五层 / 圣人血统 / 圣位 / 高维表述，严禁决战口吻，保持「遭遇前对峙」张力上限。
+export const BEIBINGZHOU_TEAM_TALK: DialogueLine[] = [
+  { speaker: '雪娜', portrait: portrait('beibingzhou_unit', 'neutral'), emotion: 'neutral', text: '（冰雾在她指间凝成薄片，又无声碎落。）北冰洲队——寒地出身的轮回者。我们没打过几场漂亮仗，但活到了现在。', side: 'right' },
+  { speaker: '雪娜', portrait: portrait('beibingzhou_unit', 'calm'), emotion: 'calm', text: '主神空间的冷，比北极的风更不讲道理。我们学会的不是赢，是冻住自己的一部分，等风暴过去。', side: 'right' },
+  { speaker: '冰系操控者', portrait: portrait('beibingzhou_unit', 'combat'), emotion: 'combat', text: '（他抬手，墙面的霜花顺着你的影子爬了一寸又退回。）别紧张。我们不是来决战的——你还没走到需要我们出全力的地方。', side: 'right' },
+  { speaker: '冰系操控者', portrait: portrait('beibingzhou_unit', 'neutral'), emotion: 'neutral', text: '（低声）中洲队，你比我们幸运，也……比我们更靠近那道墙。等你也听见冰裂的声音，就会发现，冷是最诚实的。', side: 'right' }
+]
 export const TEAM_TALK: Record<string, DialogueLine[]> = {
   nanyanzhou: [...NIOS_TALK, ...IMHOTEP_TALK],
   tianshen: [...SONGTIAN_TALK, ...LUOYINGLONG_TALK, ...ADAM_TALK],
   demon: DEMON_TEAM_TALK,
-  yinzhou: YINZHOU_TEAM_TALK
+  yinzhou: YINZHOU_TEAM_TALK,
+  beibingzhou: BEIBINGZHOU_TEAM_TALK
 }
 
 // 蜀山团战末节点 · 天神队再遇对峙（P-17）。你曾在末日裂隙亲手打散过他们，此处被「重新落下」，档案完好。
