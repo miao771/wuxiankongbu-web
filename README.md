@@ -39,6 +39,14 @@
 
 > 以下均为游戏内真实界面截图（主菜单 → 主神邀请 → 主神空间 → 游戏内 HUD），由浏览器 headless 实跑抓取，非美术原画。
 
+### 开场：新游戏 → 序章抉择（动画）
+
+点击「新游戏」后，屏幕坠入黑客帝国式代码瀑布，乱码中逐渐锁定出主神的邀约——**「想明白生命的意义吗？」**，随之浮现 YES / NO 的抉择。下方为实跑录制的循环 GIF（约 7.5 秒）：
+
+<p align="center">
+  <img src="screenshots/newgame_matrix.gif" width="640" alt="序章动画：新游戏 → 代码瀑布 → YES/NO"/>
+</p>
+
 | 主菜单 | 主神邀请 |
 | --- | --- |
 | ![主菜单](screenshots/menu.png) | ![主神邀请](screenshots/prologue.png) |
