@@ -3975,6 +3975,581 @@ SCENARIOS.push({
   exploreLimit: 5
 })
 
+// —— 规则系 side-content 副本（P-25/P-26/P-27，2026-08-13 用户拍板「全要」）——
+// 不入 MISSION_ORDER、不走 recruitOnClear 收编链、不置真相链 flag；
+// 通过下方 SIDE_SCENARIOS 常量作为独立访问入口（引擎侧后续接线读取）。
+// 纯属性检定 + 剧情流，零 combat/combatNext/teamBattleVs；母题仅手法、零署名作品实体。
+SCENARIOS.push({
+  id: 'maze',
+  title: '密室 · 规则空间',
+  theme: '扭曲几何 · 无实体敌人',
+  // 美术未交付前走绝对路径（禁裸键，守 P-12 修复）；资产到货后由美术落 public/assets/bg/。
+  bg: '/assets/bg/maze_bg.png',
+  intro:
+    '主神：「副本载入：密室。主线任务：在不触发空间规则的前提下，找到真正的出口。这里没有怪物——只有被改写的几何。失败——抹杀。」',
+  natives: [
+    {
+      id: 'rule_weave',
+      name: '空间规则 · 无形编织',
+      kind: 'threat',
+      desc: '不是敌人，是这间密室本身的运行逻辑：门会指错方向，墙会重排，脚步会被计数。',
+      canRecruit: false,
+      threat: 70
+    }
+  ],
+  mainTask: '识破空间规则并找到真出口',
+  sideTask: '不触发任何一条空间禁令（支线+1）',
+  encounters: [
+    {
+      id: 'arrive',
+      zone: '密室·入口厅',
+      title: '降临 · 六面皆墙',
+      text:
+        '你落在一间纯白的六边形厅里。三道门分别标着「上」「回」「出」，可你分明是从「出」那道门进来的。地面在缓慢旋转，墙上的箭头每隔几息就翻转一次。',
+      choices: [
+        {
+          label: '记录箭头翻转的节律（智力）',
+          check: { attr: 'int', difficulty: 58 },
+          resultText: '你数清了翻转的周期：每七息一次。只要踩在节律的空档里走，墙就不会重排。',
+          failText: '你数到一半，墙突然错动，撞得你肩胛生疼。',
+          failEffects: [{ kind: 'damage', value: 10 }],
+          next: 'junction'
+        },
+        {
+          label: '直接推门试探（敏捷）',
+          check: { attr: 'agi', difficulty: 62 },
+          resultText: '你闪身挤过一道正在合拢的门，抢在规则反应前钻了进去。',
+          failText: '门在你面前猛地合拢，夹住了衣角，你狼狈地扯开。',
+          failEffects: [{ kind: 'damage', value: 14 }],
+          dangerDelta: 6,
+          next: 'junction'
+        },
+        {
+          label: '闭眼凭记忆描摹厅的几何（精神）',
+          check: { attr: 'spi', difficulty: 56 },
+          delegatable: true,
+          resultText: '你闭眼在脑中重建了厅的结构——标「出」的门其实是入口，真正的「出」藏在旋转的规律里。',
+          failText: '你越想越乱，分不清哪道门是来时的。',
+          failEffects: [{ kind: 'damage', value: 8 }],
+          effects: [{ kind: 'message', text: '你记下了厅的几何（危险度下降，未恢复任何生命）' }],
+          dangerDelta: -10,
+          next: 'junction'
+        }
+      ]
+    },
+    {
+      id: 'junction',
+      zone: '密室·错向岔口',
+      title: '岔口 · 门会指错路',
+      text:
+        '前方裂成两条走廊。左侧的牌写着「离出口近」，右侧写着「离出口远」——可你分明看见右侧的尽头透出光。规则在骗你：标牌与真实方向相反。',
+      choices: [
+        {
+          label: '反着牌示走右侧（智力）',
+          check: { attr: 'int', difficulty: 60 },
+          resultText: '你笃定标牌在说谎，走向右侧的光。光是真的出口气息。',
+          failText: '你犹豫了一瞬，规则趁机把光挪到了别处。',
+          failEffects: [{ kind: 'damage', value: 12 }],
+          next: 'chamber'
+        },
+        {
+          label: '不信任何标牌，沿墙面触觉寻路（敏捷）',
+          check: { attr: 'agi', difficulty: 64 },
+          delegatable: true,
+          resultText: '你一寸寸摸着墙面凸起前行，绕开了所有会指错的牌。',
+          failText: '一处凸起突然缩回，你踉跄撞上翻板。',
+          failEffects: [{ kind: 'damage', value: 16 }],
+          next: 'chamber'
+        },
+        {
+          label: '原地静听空间运转的声响（精神）',
+          check: { attr: 'spi', difficulty: 54 },
+          resultText: '你屏息听出机关藏在牌后的齿轮声——哪边齿轮响，哪边是陷阱。',
+          failText: '齿轮声混进了你的心跳，你什么也没听清。',
+          failEffects: [{ kind: 'damage', value: 8 }],
+          effects: [{ kind: 'message', text: '你听出了机关的方位（危险度下降，未恢复任何生命）' }],
+          dangerDelta: -10,
+          next: 'chamber'
+        }
+      ]
+    },
+    {
+      id: 'chamber',
+      zone: '密室·计数之室',
+      title: '计数之室 · 脚步即禁忌',
+      text:
+        '这间厅的地砖按某种序列明灭。墙上的规则残句写着：「第七步之后，地面将不再承托。」——你每踏一步，明灭的砖就少一块。',
+      choices: [
+        {
+          label: '探查地砖序列的规律（探查）',
+          explore: true,
+          resultText: '你蹲下细看，序列原来是斐波那契式增长——第七块之后确实是空。你记下了安全落点。',
+          effects: [{ kind: 'message', text: '你摸清了地砖序列（危险度上升，未恢复任何生命）' }],
+          dangerDelta: 10,
+          next: 'reasoning'
+        },
+        {
+          label: '按记下的落点轻跃而过（敏捷）',
+          check: { attr: 'agi', difficulty: 66 },
+          resultText: '你踩着安全落点连跃七步，稳稳落在对岸。',
+          failText: '你数错了一拍，脚下一空，慌忙扒住边缘。',
+          failEffects: [{ kind: 'damage', value: 18 }],
+          next: 'reasoning'
+        },
+        {
+          label: '用随身物抛投测距，省下自己的脚步（智力）',
+          check: { attr: 'int', difficulty: 58 },
+          resultText: '你掷出零件探路，让器物替你「踩」满禁忌的步数，自己一步未踏。',
+          failText: '零件滚进了暗格，你不得不亲自补上那一步。',
+          failEffects: [{ kind: 'damage', value: 10 }],
+          next: 'reasoning'
+        }
+      ]
+    },
+    {
+      id: 'reasoning',
+      zone: '密室·中央核心',
+      title: '核心 · 规则的破绽',
+      text:
+        '厅中央悬浮着一枚缓缓自转的棱镜，它把「出口」的影像投在四面墙上，每一面都不一样。你意识到：真出口只有一个，而棱镜在循环掩饰它。',
+      choices: [
+        {
+          label: '盯住棱镜自转中恒定不变的那一面（智力）',
+          check: { attr: 'int', difficulty: 62 },
+          resultText: '你捕捉到棱镜唯一不随周期翻转的面——那才是真出口的投影。',
+          failText: '投影晃花了眼，你扑向了一处假门。',
+          failEffects: [{ kind: 'damage', value: 12 }],
+          next: 'exit'
+        },
+        {
+          label: '以身体挡光，逼棱镜现出唯一阴影（精神）',
+          check: { attr: 'spi', difficulty: 58 },
+          delegatable: true,
+          resultText: '你站进光路，墙上的假门尽数熄灭，只余真出口的轮廓浮起。',
+          failText: '光影交错，你没挡准角度，假门依旧明灭。',
+          failEffects: [{ kind: 'damage', value: 10 }],
+          next: 'exit'
+        },
+        {
+          label: '拆解棱镜的支撑结构（力量）',
+          check: { attr: 'str', difficulty: 60 },
+          resultText: '你劈断棱镜的悬索，它坠地碎裂，所有假门同时消失——真门显露。',
+          failText: '悬索韧如钢索，反震震麻了你的虎口。',
+          failEffects: [{ kind: 'damage', value: 14 }],
+          next: 'exit'
+        }
+      ]
+    },
+    {
+      id: 'exit',
+      zone: '密室·真出口',
+      title: '真出口',
+      text:
+        '你面前只剩一道门，门后没有标牌，只有安静的光。你终于读懂这间密室的全部规则——它从一开始，就只考验你相不相信自己看到的。',
+      choices: [
+        {
+          label: '头也不回地推门离去（支线：全程未触发禁令）',
+          resultText: '你没有回头去看那些仍在翻转的墙。主神提示：支线剧情 +1。',
+          effects: [
+            { kind: 'branch', value: 1 },
+            { kind: 'message', text: '支线任务完成：全程未触发空间禁令（支线剧情+1）' }
+          ]
+        },
+        {
+          label: '最后回头确认规则的闭环',
+          resultText: '你回望一眼，确认这间密室自此对你再无秘密。',
+          effects: [{ kind: 'message', text: '你彻底读懂了规则空间' }]
+        }
+      ]
+    }
+  ],
+  successText:
+    '光在身后合拢。主神：「副本完成。你证明了——最坚固的墙，是让你怀疑自己眼睛的那一道。结算开始。」',
+  reward: { points: 700, branch: 1 },
+  exploreLimit: 6
+})
+
+SCENARIOS.push({
+  id: 'traiter',
+  title: '信任 · 崩塌之室',
+  theme: '信息不对等 · 无实体敌人',
+  bg: '/assets/bg/traiter_bg.png',
+  intro:
+    '主神：「副本载入：信任。主线任务：在这间密室里，活到对面的人开口说出真相。这里没有怪物——只有会骗你的人。失败——抹杀。」',
+  natives: [
+    {
+      id: 'silent_partner',
+      name: '沉默的同行者',
+      kind: 'threat',
+      desc: '与你一同被投入此室的某人。你不知道 ta 拿了多少情报，也不知道 ta 会不会在最后一刻把你推出去。',
+      canRecruit: false,
+      threat: 65
+    }
+  ],
+  mainTask: '逼出同行者藏匿的真相',
+  sideTask: '在未崩塌前达成一次真实协作（支线+1）',
+  encounters: [
+    {
+      id: 'arrive',
+      zone: '信任·封闭前厅',
+      title: '降临 · 两个人，一扇门',
+      text:
+        '门在你身后焊死。同行者抱着膝盖坐在角落，眼神在你和墙上的倒计时之间来回。墙上只有一行字：「两人中，只有肯先交出一半情报的，能活。」——可你凭什么信 ta 会交真的？',
+      choices: [
+        {
+          label: '主动抛出一段无关痛痒的情报试探（智力）',
+          check: { attr: 'int', difficulty: 58 },
+          resultText: '你丢出一段半真半假的话，观察 ta 的微表情——ta 接住了饵，回了一段你能核验的细节。',
+          failText: '你抛出的饵太明显，ta 只是冷笑，一言不发。',
+          failEffects: [{ kind: 'damage', value: 8 }],
+          next: 'observe'
+        },
+        {
+          label: '抢先控制房间里唯一的出口阀（敏捷）',
+          check: { attr: 'agi', difficulty: 62 },
+          resultText: '你抢在 ta 之前按住阀门，把「谁先开门」的主动权攥在手里。',
+          failText: 'ta 比你快了半步，阀门落进 ta 掌心。',
+          failEffects: [{ kind: 'damage', value: 12 }],
+          dangerDelta: 6,
+          next: 'observe'
+        },
+        {
+          label: '直视 ta 的眼睛，逼 ta 先开口（精神）',
+          check: { attr: 'spi', difficulty: 56 },
+          delegatable: true,
+          resultText: '你盯住 ta 不躲，沉默里先溃败的是 ta——ta 漏出了一句关键坐标。',
+          failText: '对视变成僵持，你先移开了视线。',
+          failEffects: [{ kind: 'damage', value: 8 }],
+          effects: [{ kind: 'message', text: '你从对视里抠出了一句真话（危险度下降，未恢复任何生命）' }],
+          dangerDelta: -10,
+          next: 'observe'
+        }
+      ]
+    },
+    {
+      id: 'observe',
+      zone: '信任·猜忌升温',
+      title: '升温 · 每一句话都是筹码',
+      text:
+        '倒计时走了一半。你们各自攥着情报，谁都不肯先亮底牌。墙上又浮出一行：「谎话会让门更重。」——你开始分不清 ta 哪句是真。',
+      choices: [
+        {
+          label: '设局验证 ta 上一段话的真伪（探查）',
+          explore: true,
+          resultText: '你绕着 ta 的话布了个小事实验证——ta 没慌，说明那段是真的。你记下了可用的信息。',
+          effects: [{ kind: 'message', text: '你验证了同行者的部分真话（危险度上升，未恢复任何生命）' }],
+          dangerDelta: 10,
+          next: 'test'
+        },
+        {
+          label: '用已知的细节反将一军（智力）',
+          check: { attr: 'int', difficulty: 60 },
+          resultText: '你抛出 ta 自己漏出的坐标反推，逼 ta 承认隐瞒了出口的方位。',
+          failText: '你推错了方向，反而暴露了自己也在藏。',
+          failEffects: [{ kind: 'damage', value: 12 }],
+          next: 'test'
+        },
+        {
+          label: '主动坦白你握有的底牌，换取对等（精神）',
+          check: { attr: 'spi', difficulty: 54 },
+          resultText: '你先亮出一张无关紧要却真实的牌——ta 愣了愣，竟也回了一张。猜忌裂开一道缝。',
+          failText: '你的坦白被 ta 当成陷阱，ta 退得更远。',
+          failEffects: [{ kind: 'damage', value: 8 }],
+          effects: [{ kind: 'message', text: '你以坦白换得一丝对等（危险度下降，未恢复任何生命）' }],
+          dangerDelta: -10,
+          next: 'test'
+        }
+      ]
+    },
+    {
+      id: 'test',
+      zone: '信任·背叛的临界点',
+      title: '临界 · 推 ta 一把，还是拉 ta 一把',
+      text:
+        '墙上的门开始下沉，重量肉眼可见地增加。只剩最后一次选择：你可以把 ta 推出去替你挡门，也可以与 ta 合力顶住。',
+      choices: [
+        {
+          label: '算准 ta 的体重与门的角度，将其推作支撑（智力）',
+          check: { attr: 'int', difficulty: 64 },
+          resultText: '你精准地把 ta 卡进门缝的受力点——不是出卖，是让两个人都不被压扁的算法。',
+          failText: '你算偏了，ta 被门夹住，惨叫一声。',
+          failEffects: [{ kind: 'damage', value: 18 }],
+          next: 'fallout'
+        },
+        {
+          label: '与 ta 背靠背顶住门（力量）',
+          check: { attr: 'str', difficulty: 60 },
+          resultText: '你抵住门的一侧，朝 ta 伸出手——ta 竟没有犹豫，握住。',
+          failText: '你力竭，门又沉了一寸，硌伤了肩膀。',
+          failEffects: [{ kind: 'damage', value: 14 }],
+          next: 'fallout'
+        },
+        {
+          label: '在推力到来前先喊出协作口令（精神）',
+          check: { attr: 'spi', difficulty: 58 },
+          delegatable: true,
+          resultText: '你抢在门崩落前喊出节奏，ta 跟上你的拍子——两人第一次真正同步。',
+          failText: '你的口令慢了半拍，ta 没接上。',
+          failEffects: [{ kind: 'damage', value: 10 }],
+          next: 'fallout'
+        }
+      ]
+    },
+    {
+      id: 'fallout',
+      zone: '信任·真相的出口',
+      title: '出口 · 谁先说',
+      text:
+        '门被顶住了，露出一道缝。缝后是没有标牌的真出口。此刻谁先说出自己全部的情报，谁就把自己交了出去——但只有合起来的情报，才指得清门后的路。',
+      choices: [
+        {
+          label: '先交出自已的全部情报（意志）',
+          check: { attr: 'spi', difficulty: 60, will: true },
+          resultText: '你闭上眼，把底牌全摊开。ta 沉默三息，也摊开了——两幅拼图终于合上。',
+          failText: '你张了口却临阵缩回，信任的缝又闭紧了。',
+          failEffects: [{ kind: 'damage', value: 12 }],
+          next: 'exit'
+        },
+        {
+          label: '用拼图逻辑逼 ta 先补全缺口（智力）',
+          check: { attr: 'int', difficulty: 62 },
+          resultText: '你点出 ta 那段情报正好补上你缺的角落，ta 无从抵赖，补全了路径。',
+          failText: '你的逻辑链断了，ta 抓住破绽反咬一口。',
+          failEffects: [{ kind: 'damage', value: 14 }],
+          next: 'exit'
+        },
+        {
+          label: '沉默地把手按在门上，等 ta 决定（精神）',
+          check: { attr: 'spi', difficulty: 56 },
+          delegatable: true,
+          resultText: '你不逼 ta，只是把掌心贴在门上。ta 终于开口，说出了最后的真相。',
+          failText: '沉默太久，门后的光又暗了一截。',
+          failEffects: [{ kind: 'damage', value: 8 }],
+          next: 'exit'
+        }
+      ]
+    },
+    {
+      id: 'exit',
+      zone: '信任·门后',
+      title: '门后',
+      text:
+        '情报合拢的那一刻，门自己开了。你忽然懂了这间密室要考的：不是谁更会骗，而是谁敢先信一次。同行者站在光里，第一次没有躲你的目光。',
+      choices: [
+        {
+          label: '与同行者一同迈出门（支线：未崩塌前达成真实协作）',
+          resultText: '你们并肩跨过门槛。主神提示：支线剧情 +1。',
+          effects: [
+            { kind: 'branch', value: 1 },
+            { kind: 'message', text: '支线任务完成：崩塌前达成真实协作（支线剧情+1）' }
+          ]
+        },
+        {
+          label: '最后确认 ta 没有在门外埋第二手',
+          resultText: '你回头扫了一眼，确认这间密室再无暗手。',
+          effects: [{ kind: 'message', text: '你确认了协作的干净落点' }]
+        }
+      ]
+    }
+  ],
+  successText:
+    '光在身后合拢。主神：「副本完成。你证明了——最险的赌注，是把后背交给另一个人。结算开始。」',
+  reward: { points: 700, branch: 1 },
+  exploreLimit: 6
+})
+
+SCENARIOS.push({
+  id: 'cognito',
+  title: '禁阅 · 认知之蚀',
+  theme: '信息即污染 · 都市怪谈',
+  bg: '/assets/bg/cognito_bg.png',
+  intro:
+    '主神：「副本载入：禁阅。主线任务：在认知被污染前，合上那份手稿并走出房间。这里的敌人是「知道得太多」这件事本身。失败——抹杀。」',
+  natives: [
+    {
+      id: 'forbidden_script',
+      name: '被禁阅的手稿',
+      kind: 'threat',
+      desc: '一份没有作者、纸页会随阅读者理解而改写的手稿。读得越懂，越难停手。',
+      canRecruit: false,
+      threat: 72
+    }
+  ],
+  mainTask: '在读透前合上手稿并离室',
+  sideTask: '保留一段未被改写的清醒记忆（支线+1）',
+  encounters: [
+    {
+      id: 'arrive',
+      zone: '禁阅·尘封书房',
+      title: '降临 · 摊开的手稿',
+      text:
+        '你落在一间布满灰尘的书房。正中的桌上，一份手稿自己摊开着，第一行字像活物般钻进视线：「读完此页者，将看见墙后的墙。」你还没决定要不要读，它已经开始往你脑子里爬。',
+      choices: [
+        {
+          label: '只扫一眼封面与落款（智力）',
+          check: { attr: 'int', difficulty: 58 },
+          resultText: '你克制住深读，只记下封面纹样与一行伪托的落款——足以识别它的类型，又不至于被吸入。',
+          failText: '你多瞟了一眼正文，一个词卡在了喉咙里，挥之不去。',
+          failEffects: [{ kind: 'damage', value: 10 }],
+          next: 'read'
+        },
+        {
+          label: '用布遮住大半，只留指尖能触到的边角（敏捷）',
+          check: { attr: 'agi', difficulty: 62 },
+          resultText: '你扯过绒布压住手稿大半，只敢碰未被字爬满的留白。',
+          failText: '布角滑落，整页文字扑面而来。',
+          failEffects: [{ kind: 'damage', value: 14 }],
+          dangerDelta: 6,
+          next: 'read'
+        },
+        {
+          label: '闭眼凭气息判断手稿的「年龄」（精神）',
+          check: { attr: 'spi', difficulty: 54 },
+          delegatable: true,
+          resultText: '你闭眼闻出纸张的陈腐里掺着不属于这个时代的墨——它比这间房更老，也更正。',
+          failText: '墨味混进灰尘，你什么也没分辨出。',
+          failEffects: [{ kind: 'damage', value: 8 }],
+          effects: [{ kind: 'message', text: '你凭气息估出了手稿的来历（危险度下降，未恢复任何生命）' }],
+          dangerDelta: -10,
+          next: 'read'
+        }
+      ]
+    },
+    {
+      id: 'read',
+      zone: '禁阅·被字爬满的桌',
+      title: '阅读 · 最危险的动词',
+      text:
+        '你终究还是读了。每一个词都像在重写你对「门」「墙」「出口」的理解。墙开始在你眼里多出夹层，你明知道不该信，却越来越想读完最后一段。',
+      choices: [
+        {
+          label: '逐句核验手稿的内在逻辑（探查）',
+          explore: true,
+          resultText: '你强迫自己用逻辑标尺量每一句——它在你脑中建起的「墙后之墙」露出破绽：那只是文字的诱饵。',
+          effects: [{ kind: 'message', text: '你以逻辑锚定了手稿的诱饵（危险度上升，未恢复任何生命）' }],
+          dangerDelta: 10,
+          next: 'symptom'
+        },
+        {
+          label: '读到一半强行合页（意志）',
+          check: { attr: 'spi', difficulty: 60, will: true },
+          resultText: '你掐着自己的手腕逼自己停读，把页子拍合——指节掐出了血，但视线没再被吸住。',
+          failText: '你合到一半又忍不住掀开，最后一段爬进了脑子。',
+          failEffects: [{ kind: 'damage', value: 16 }],
+          next: 'symptom'
+        },
+        {
+          label: '把读到的「墙后之墙」画在桌上反推（智力）',
+          check: { attr: 'int', difficulty: 62 },
+          resultText: '你用笔把幻觉中的夹层描成草图，落笔的瞬间它从「真实」退回到「被描述的物体」。',
+          failText: '你画到一半，草图自己改了形，反而加深了错觉。',
+          failEffects: [{ kind: 'damage', value: 14 }],
+          next: 'symptom'
+        }
+      ]
+    },
+    {
+      id: 'symptom',
+      zone: '禁阅·认知的裂缝',
+      title: '症状 · 墙在重组',
+      text:
+        '你看见的房间开始分层：真实的书房、手稿描绘的「夹层」、以及一层你分不清真假的「第三墙」。每多信一层，离出口就远一分。',
+      choices: [
+        {
+          label: '用触觉确认哪面墙是实体（敏捷）',
+          check: { attr: 'agi', difficulty: 64 },
+          resultText: '你一路摸墙，敲出唯一回响结实的那面——那是真出口所在的实墙。',
+          failText: '你摸错了墙，指尖穿进一层虚像，吓出一身冷汗。',
+          failEffects: [{ kind: 'damage', value: 18 }],
+          next: 'resist'
+        },
+        {
+          label: '默数房间里真实器物的数量锚定现实（精神）',
+          check: { attr: 'spi', difficulty: 56 },
+          delegatable: true,
+          resultText: '你出声数着桌、灯、门——具体的名词像铆钉，把飘散的认知钉回原处。',
+          failText: '数到第三件，名字就变成了手稿里的词。',
+          failEffects: [{ kind: 'damage', value: 10 }],
+          effects: [{ kind: 'message', text: '你以具名之物锚定了现实（危险度下降，未恢复任何生命）' }],
+          dangerDelta: -10,
+          next: 'resist'
+        },
+        {
+          label: '撕下一段手稿对照现实（智力）',
+          check: { attr: 'int', difficulty: 60 },
+          resultText: '你扯下手稿一角，把它描述的「夹层」与现实书房叠比，差异一目了然。',
+          failText: '撕下的纸竟在手中化成了字，重新爬上你的手背。',
+          failEffects: [{ kind: 'damage', value: 12 }],
+          next: 'resist'
+        }
+      ]
+    },
+    {
+      id: 'resist',
+      zone: '禁阅·对抗之蚀',
+      title: '对抗 · 别成为手稿的读者',
+      text:
+        '手稿最后的诱惑在你耳边低语：读完就能「看见一切」。你知道那「一切」是陷阱——一旦信了，你就成了它的一部分，再走不出这间房。',
+      choices: [
+        {
+          label: '以意志掐灭「想读完」的欲望（意志）',
+          check: { attr: 'spi', difficulty: 62, will: true },
+          resultText: '你承认那欲望存在，却不让它落子。低语退潮，房间的夹层一层层剥落。',
+          failText: '你与那欲望缠斗太久，它趁机又往你脑子里种了一句话。',
+          failEffects: [{ kind: 'damage', value: 16 }],
+          next: 'exit'
+        },
+        {
+          label: '把注意力锁死在出口的实墙上（精神）',
+          check: { attr: 'spi', difficulty: 58 },
+          resultText: '你逼自己只盯着那面敲实的墙，任凭低语在耳边喧哗却入不了心。',
+          failText: '低语钻了空子，你分了神。',
+          failEffects: [{ kind: 'damage', value: 10 }],
+          next: 'exit'
+        },
+        {
+          label: '用随身火折焚去手稿残页（力量）',
+          check: { attr: 'str', difficulty: 60 },
+          resultText: '你点燃残页，火舌卷过，手稿的「声音」随灰烬哑去。',
+          failText: '火苗舔到桌面，你慌忙拍灭，指尖烫出水泡。',
+          failEffects: [{ kind: 'damage', value: 14 }],
+          next: 'exit'
+        }
+      ]
+    },
+    {
+      id: 'exit',
+      zone: '禁阅·合拢的门',
+      title: '出门',
+      text:
+        '你终于能分清哪道门是真的。身后，那份手稿安静地合着，仿佛什么都没发生——可「知道得太多」这件事，已经永远留下了细小的痕。',
+      choices: [
+        {
+          label: '带着一段未被改写的清醒记忆离开（支线：保留清醒）',
+          resultText: '你护住脑中那块没被手稿碰过的记忆，推门而出。主神提示：支线剧情 +1。',
+          effects: [
+            { kind: 'branch', value: 1 },
+            { kind: 'message', text: '支线任务完成：保留一段未被改写的清醒记忆（支线剧情+1）' }
+          ]
+        },
+        {
+          label: '最后回望手稿，确认它不会再爬出来',
+          resultText: '你回头盯了它一眼，确认它只是纸了。',
+          effects: [{ kind: 'message', text: '你确认了手稿已退回为「物」' }]
+        }
+      ]
+    }
+  ],
+  successText:
+    '门在身后合拢。主神：「副本完成。你证明了——有些知识，知道本身就是伤口。结算开始。」',
+  reward: { points: 700, branch: 1 },
+  exploreLimit: 6
+})
+
+// 规则系 side-content 独立访问入口：引擎侧接线读取此常量即可在「主神空间·广场/公告板」外挂入口，
+// 不污染 MISSION_ORDER 主线指派、不触发收编链与真相链。
+export const SIDE_SCENARIOS = ['maze', 'traiter', 'cognito']
+
 // 主神指派顺序：轮回者不能自由翻菜单，副本由主神按此序逐个投放。
 // 完成一个后自动推进到下一个；已通关的可在公告板重温；未解锁的保持神秘。
 export const MISSION_ORDER: string[] = [
