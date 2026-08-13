@@ -389,7 +389,7 @@ function applyDamage(
   target: Unit,
   raw: number,
   ignoreDef = false,
-  opts: { kind?: FxKind; faction?: Faction } = {}
+  opts: { kind?: FxKind; faction?: Faction; by?: string } = {}
 ) {
   const cover = cellAt(G, target.q, target.r)?.hazard === 'cover'
   let dmg = Math.max(1, raw - (ignoreDef ? 0 : Math.floor(target.def / 3)))
@@ -400,18 +400,18 @@ function applyDamage(
     dmg -= absorbed
     if (absorbed > 0) {
       G.log.push(`${target.name} 的护盾吸收了 ${absorbed} 点。`)
-      pushFx(G, { kind: 'shield', q: target.q, r: target.r, faction: target.faction, amount: absorbed, t: fxSeq })
+      pushFx(G, { kind: 'shield', q: target.q, r: target.r, faction: target.faction, to: target.id, amount: absorbed, t: fxSeq })
     }
   }
   if (dmg <= 0) return
   target.hp = Math.max(0, target.hp - dmg)
   target.emotion = 'hurt'
   G.log.push(`${target.name} 受到 ${dmg} 点伤害${cover ? '（掩体减伤）' : ''}（${target.hp}/${target.maxHp}）。`)
-  pushFx(G, { kind: opts.kind ?? 'slash', q: target.q, r: target.r, faction: opts.faction ?? target.faction, amount: dmg, t: fxSeq })
-  pushFx(G, { kind: 'blood', q: target.q, r: target.r, faction: opts.faction ?? target.faction, t: fxSeq })
+  pushFx(G, { kind: opts.kind ?? 'slash', q: target.q, r: target.r, faction: opts.faction ?? target.faction, by: opts.by, to: target.id, amount: dmg, t: fxSeq })
+  pushFx(G, { kind: 'blood', q: target.q, r: target.r, faction: opts.faction ?? target.faction, by: opts.by, to: target.id, t: fxSeq })
   if (target.hp <= 0) {
     G.log.push(`【${target.name} 被击溃】`)
-    pushFx(G, { kind: 'death', q: target.q, r: target.r, faction: target.faction, t: fxSeq })
+    pushFx(G, { kind: 'death', q: target.q, r: target.r, faction: target.faction, by: opts.by, to: target.id, t: fxSeq })
     triggerHazardOnDeath(G, target)
   }
 }
@@ -470,14 +470,15 @@ function doAbility(G: HexCombatState, caster: Unit, ability: Ability, targetCoor
     G.log.push(`${caster.name} 施展【${ability.name}】${burst ? '（基因锁爆发）' : ''}。`)
     applyDamage(G, t, pow + Math.floor(caster.atk * 0.4), ability.bloodline === 'alien', {
       kind: ability.kind === 'ranged' ? 'projectile' : 'slash',
-      faction: caster.faction
+      faction: caster.faction,
+      by: caster.id
     })
     // 吸血
     if (ability.id === 'vampire') {
       const heal = Math.floor(pow * 0.5)
       caster.hp = Math.min(caster.maxHp, caster.hp + heal)
       G.log.push(`${caster.name} 汲取 ${heal} 点生命。`)
-      pushFx(G, { kind: 'heal', q: caster.q, r: caster.r, faction: caster.faction, amount: heal, t: fxSeq })
+      pushFx(G, { kind: 'heal', q: caster.q, r: caster.r, faction: caster.faction, by: caster.id, to: caster.id, amount: heal, t: fxSeq })
     }
   } else if (ability.kind === 'push') {
     const t = unitAt(G, targetCoord.q, targetCoord.r)
@@ -489,7 +490,7 @@ function doAbility(G: HexCombatState, caster: Unit, ability: Ability, targetCoor
     const zone = [targetCoord, ...neighbors(targetCoord.q, targetCoord.r)]
     for (const c of zone) {
       const t = unitAt(G, c.q, c.r)
-      if (t && t.id !== caster.id) applyDamage(G, t, pow, true, { kind: 'explosion', faction: caster.faction })
+      if (t && t.id !== caster.id) applyDamage(G, t, pow, true, { kind: 'explosion', faction: caster.faction, by: caster.id })
       const cell = cellAt(G, c.q, c.r)
       if (cell?.hazard === 'barrel') explodeBarrel(G, cell)
     }
@@ -498,7 +499,7 @@ function doAbility(G: HexCombatState, caster: Unit, ability: Ability, targetCoor
     const zone = lineCells({ q: caster.q, r: caster.r }, targetCoord, ability.range)
     for (const c of zone) {
       const t = unitAt(G, c.q, c.r)
-      if (t && t.id !== caster.id) applyDamage(G, t, pow, true, { kind: 'explosion', faction: caster.faction })
+      if (t && t.id !== caster.id) applyDamage(G, t, pow, true, { kind: 'explosion', faction: caster.faction, by: caster.id })
       const cell = cellAt(G, c.q, c.r)
       if (cell?.hazard === 'barrel') explodeBarrel(G, cell)
     }
@@ -508,12 +509,12 @@ function doAbility(G: HexCombatState, caster: Unit, ability: Ability, targetCoor
       t.hp = Math.min(t.maxHp, t.hp + pow)
       t.emotion = 'combat'
       G.log.push(`${caster.name} 为 ${t.name} 恢复 ${pow} 点生命。`)
-      pushFx(G, { kind: 'heal', q: t.q, r: t.r, faction: caster.faction, amount: pow, t: fxSeq })
+      pushFx(G, { kind: 'heal', q: t.q, r: t.r, faction: caster.faction, by: caster.id, to: t.id, amount: pow, t: fxSeq })
     }
   } else if (ability.kind === 'buff') {
     caster.shield = (caster.shield ?? 0) + pow
     G.log.push(`${caster.name} 架起防御，获得 ${pow} 点护盾。`)
-    pushFx(G, { kind: 'shield', q: caster.q, r: caster.r, faction: caster.faction, amount: pow, t: fxSeq })
+    pushFx(G, { kind: 'shield', q: caster.q, r: caster.r, faction: caster.faction, by: caster.id, to: caster.id, amount: pow, t: fxSeq })
   }
 }
 
@@ -544,7 +545,7 @@ function pushUnit(G: HexCombatState, from: HexCoord, t: Unit, steps: number) {
     t.r = nr
   }
   if (t.q !== startQ || t.r !== startR) {
-    pushFx(G, { kind: 'knockback', q: startQ, r: startR, toQ: t.q, toR: t.r, faction: t.faction, t: fxSeq })
+    pushFx(G, { kind: 'knockback', q: startQ, r: startR, toQ: t.q, toR: t.r, faction: t.faction, to: t.id, t: fxSeq })
   }
   enterHazard(G, t)
 }
@@ -569,7 +570,7 @@ function resolveEnemyTurn(G: HexCombatState) {
         doAbility(G, e, ab, intent.targetCoord, false)
       } else if (t && distance(e, t) <= 1) {
         G.log.push(`${e.name} 扑向 ${t.name}！`)
-        applyDamage(G, t, e.atk + Math.floor(Math.random() * 6), false, { kind: 'slash', faction: 'enemy' })
+        applyDamage(G, t, e.atk + Math.floor(Math.random() * 6), false, { kind: 'slash', faction: 'enemy', by: e.id })
       } else {
         G.log.push(`${e.name} 扑了个空——目标已经不在那里。`)
       }
@@ -690,7 +691,7 @@ function resolveBurstUnrest(G: HexCombatState, u: Unit) {
         ? `【心魔失控】眼底的黑暗彻底接管了你的手臂——这一击狠狠砸在 ${victim.name} 身上！`
         : `【心魔反噬】黑暗自眼底翻涌，你的兵刃偏了轨道，误伤了 ${victim.name}！`
     )
-    applyDamage(G, victim, dmg, false, { kind: 'slash', faction: 'player' })
+    applyDamage(G, victim, dmg, false, { kind: 'slash', faction: 'player', by: u.id })
   } else if (tier === 'high') {
     G.log.push('【心魔翻涌】你听见了不属于自己的低语，握住兵刃的手微微颤抖……')
   }

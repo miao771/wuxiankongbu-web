@@ -7,8 +7,16 @@ import { hexPixel, HEX_SIZE, key } from '../game/hex'
 import { ABILITIES } from '../data/abilities'
 import { HAZARDS } from '../data/hazards'
 import { findItem } from '../data/items'
-import type { HexCoord, Unit, HexCell } from '../game/types'
+import { XINMO } from '../data/balance'
+import {
+  COMBAT_VOICE,
+  COMPANION_COMBAT_LINES,
+  GENE_LOCK_BREAK_NARRATION,
+  XINMO_COMBAT_BREAK
+} from '../data/dialogues'
+import type { HexCoord, Unit, HexCell, CombatFx, DialogueLine, HexCombatState } from '../game/types'
 import FxLayer from './FxLayer.vue'
+import DialogueBox from './DialogueBox.vue'
 import anime from 'animejs'
 
 const game = usePlayerStore()
@@ -22,6 +30,103 @@ const logBox = ref<HTMLElement | null>(null)
 const boardEl = ref<HTMLElement | null>(null) // 棋盘包裹层（屏幕震动目标）
 const unrestFlash = ref(false) // 心魔失控：紫罗兰 vignette 一闪（WORLDBIBLE §2.6 第3节）
 
+// ===== 战斗演出语音（X-26 + X-24）=====
+// 内容真相源：dialogues.ts 的 COMBAT_VOICE（11 个 beat）+ COMPANION_COMBAT_LINES（队友四组）
+// + GENE_LOCK_BREAK_NARRATION（四/五阶旁白）+ XINMO_COMBAT_BREAK（≥3 阶且心魔已点燃）。
+// 本组件只做「事件 → beat 取词 → DialogueBox 浮现」，不新增台词、不改战斗判定。
+// beat 判据全部来自结构化 fx 事件流（combatGame.ts 的 by/to 施为者/受体 id）。
+const NARRATION_PORTRAIT = '/assets/bg/lordgod.png'
+const voiceQueue = ref<DialogueLine[][]>([])
+const voiceNow = ref<DialogueLine[] | null>(null)
+const voiceOff = ref(false) // 玩家一键关掉本场演出（不影响战斗结算）
+const playedBeats = new Set<string>() // 每个 beat 本场至多一次，避免刷屏
+const DMG_FX = new Set(['slash', 'projectile', 'explosion'])
+
+function unitById(id?: string): Unit | undefined {
+  if (!id) return undefined
+  return G.value?.units.find((u) => u.id === id)
+}
+function queueBeat(dedupKey: string, lines?: DialogueLine[]) {
+  if (voiceOff.value || !lines || !lines.length) return
+  if (playedBeats.has(dedupKey)) return
+  playedBeats.add(dedupKey)
+  voiceQueue.value.push(lines)
+  if (!voiceNow.value) voiceNow.value = voiceQueue.value.shift() ?? null
+}
+function onVoiceFinished() {
+  voiceNow.value = voiceQueue.value.shift() ?? null
+  if (!voiceNow.value) tryFinishCombat()
+}
+function skipAllVoice() {
+  voiceOff.value = true
+  voiceQueue.value = []
+  voiceNow.value = null
+  tryFinishCombat()
+}
+// 演出队列排空钩子：combat 场景收尾由 over 监听统一驱动，此处仅占位（不阻断结算）
+function tryFinishCombat() {}
+// 心魔战斗低语：仅心魔已点燃（≥ XINMO.fuelThreshold）时浮现
+function queueXinmoVoice() {
+  if ((game.player.xinmo ?? 0) < XINMO.fuelThreshold) return
+  queueBeat('xinmoInCombat', COMBAT_VOICE.xinmoInCombat)
+}
+// 基因锁突破（X-24）：玩家视角短句 + 四/五阶旁白 + 心魔联动段（爆发演出之后）
+function queueGeneLockVoice(tier: number) {
+  const lines: DialogueLine[] = [...(COMBAT_VOICE.geneLockBreak ?? [])]
+  for (const t of GENE_LOCK_BREAK_NARRATION[tier] ?? []) {
+    lines.push({ speaker: '旁白', portrait: NARRATION_PORTRAIT, text: t, side: 'center' })
+  }
+  if ((game.player.xinmo ?? 0) >= XINMO.fuelThreshold) {
+    for (const t of XINMO_COMBAT_BREAK[tier] ?? []) {
+      lines.push({ speaker: '心魔', portrait: NARRATION_PORTRAIT, text: t, side: 'left' })
+    }
+  }
+  queueBeat('geneLockBreak', lines)
+}
+// fx 事件 → 演出 beat
+function consumeVoiceFx(f: CombatFx) {
+  if (voiceOff.value) return
+  if (f.kind === 'unrest') {
+    queueXinmoVoice()
+    return
+  }
+  const target = unitById(f.to)
+  if (!target) return
+  if (DMG_FX.has(f.kind) && (f.amount ?? 0) > 0) {
+    if (target.id === 'player') {
+      queueBeat('playerHurt', COMBAT_VOICE.playerHurt)
+      if (Math.random() < 0.5) queueXinmoVoice()
+    } else if (target.faction === 'ally' && target.hp > 0) {
+      queueBeat('allyHurt', COMBAT_VOICE.allyHurt)
+      queueBeat(`hurt:${target.id}`, COMPANION_COMBAT_LINES[target.id]?.hurt)
+    }
+    return
+  }
+  if (f.kind === 'death') {
+    if (target.faction === 'enemy') queueBeat('killEnemy', COMBAT_VOICE.killEnemy)
+    else if (target.faction === 'ally') {
+      // 队友替你挡下致命一击、倒下（真实惩罚结算仍归引擎 endHexCombat）
+      queueBeat('allyProtectsYou', COMBAT_VOICE.allyProtectsYou)
+      queueBeat(`sacrifice:${target.id}`, COMPANION_COMBAT_LINES[target.id]?.sacrifice)
+    }
+    return
+  }
+  if ((f.kind === 'heal' || f.kind === 'shield') && f.by && f.by !== f.to) {
+    const caster = unitById(f.by)
+    if (!caster) return
+    if (caster.id === 'player' && target.faction === 'ally') {
+      // 治疗前生命 = 当前生命 − 本次治疗量：低于四成视作「救起倒下的队友」
+      const prev = target.hp - (f.kind === 'heal' ? (f.amount ?? 0) : 0)
+      const dire = prev <= target.maxHp * 0.4
+      queueBeat(dire ? 'rescueAlly' : 'protectAlly', dire ? COMBAT_VOICE.rescueAlly : COMBAT_VOICE.protectAlly)
+      queueBeat(`youProtect:${target.id}`, COMPANION_COMBAT_LINES[target.id]?.youProtect)
+    } else if (caster.faction === 'ally' && target.id === 'player') {
+      queueBeat('allyProtectsYou', COMBAT_VOICE.allyProtectsYou)
+      queueBeat(`protectYou:${caster.id}`, COMPANION_COMBAT_LINES[caster.id]?.protectYou)
+    }
+  }
+}
+
 // 屏幕震动：爆炸/死亡/心魔失控事件触发（anime.js 编排 tween）
 let shakeConsumed = 0
 watch(
@@ -29,6 +134,7 @@ watch(
   (len) => {
     const fx = G.value?.fx ?? []
     for (let i = shakeConsumed; i < len; i++) {
+      if (fx[i]) consumeVoiceFx(fx[i])
       const k = fx[i]?.kind
       if (k === 'explosion' || k === 'death') {
         const el = boardEl.value
@@ -173,6 +279,10 @@ onMounted(() => {
     img.src = url
   }
 })
+// 进入战斗：先播 combatEnter 独白（X-26），承接探索/抉择，避免「突兀落子」
+onMounted(() => {
+  queueBeat('combatEnter', COMBAT_VOICE.combatEnter)
+})
 
 // —— 交互 ——
 function onCellClick(c: HexCell) {
@@ -232,6 +342,8 @@ watch(
     if (v && !geneFlash.value) {
       geneFlash.value = v
       geneTier.value = G.value?.geneBurstTier
+      // 基因锁突破独白（X-24）：玩家视角短句 + 四/五阶旁白 + 心魔联动段
+      queueGeneLockVoice(G.value?.geneBurstTier ?? 1)
       // 阶层越高演出越长：一阶 2600ms，五阶 4200ms，制造绝境压迫感
       const ms = 2600 + (geneTier.value ?? 1) * 400
       setTimeout(() => {
@@ -246,6 +358,9 @@ watch(
   (over) => {
     if (over && G.value) {
       const snapshot = G.value
+      // 战斗收尾独白（X-26）：胜/败各一拍，叠在结束遮罩上
+      if (snapshot.outcome === 'survive') queueBeat('combatWin', COMBAT_VOICE.combatWin)
+      else queueBeat('combatLose', COMBAT_VOICE.combatLose)
       setTimeout(() => game.endHexCombat(snapshot), 1400)
     }
   }
@@ -608,6 +723,28 @@ function useHealItem() {
         <p class="text-3xl font-black tracking-[.4em]" :class="G.outcome === 'survive' ? 'text-emberlit' : 'text-blood'">
           {{ G.outcome === 'survive' ? '战斗胜利' : G.outcome === 'erased' ? '抹 杀' : '败 北' }}
         </p>
+      </div>
+    </transition>
+
+    <!-- 战斗演出语音（X-26 + X-24）：事件驱动的 DialogueBox 浮现层，一键可关 -->
+    <transition name="fade">
+      <div
+        v-if="voiceNow"
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-3"
+      >
+        <div
+          class="pointer-events-auto relative w-full max-w-3xl overflow-hidden rounded-xl border border-ember/40 bg-ash/95 shadow-panel"
+          style="max-height: 46vh"
+        >
+          <button
+            class="absolute right-2 top-2 z-10 rounded border border-white/15 px-2 py-0.5 text-[10px] text-bone/55 transition hover:border-blood/60 hover:text-emberlit"
+            title="一键关闭本场战斗演出（不影响战斗结算）"
+            @click="skipAllVoice"
+          >
+            关闭演出 ✕
+          </button>
+          <DialogueBox :lines="voiceNow" @finished="onVoiceFinished" />
+        </div>
       </div>
     </transition>
   </div>

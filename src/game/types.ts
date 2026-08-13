@@ -312,6 +312,8 @@ export interface CombatFx {
   toQ?: number // knockback 终点 / 弹道终点
   toR?: number
   faction?: Faction // 施法者阵营（决定配色：玩家青、敌人红）
+  by?: string // 施为者 unit id（技能/治疗/护盾的施法者；地形与爆炸类无施为者则留空）
+  to?: string // 受体 unit id（受击/被治疗/被护盾者），表现层据此把 beat 映射到具体角色（X-26 演出语音）
   amount?: number // 伤害/治疗数值（浮动数字）
   intensity?: number // 失控强度（仅 unrest 用）：1 = 中档视觉扭曲，2 = 高档反噬（FxLayer / 屏幕震动据此调强度）
   t: number // 逻辑时间戳（战斗 step 计数，用于排序/节流）
