@@ -221,7 +221,27 @@ export interface HexCoord {
   r: number // 轴向行
 }
 
-export type HazardKind = 'fire' | 'barrel' | 'acid' | 'cover'
+export type HazardKind =
+  | 'fire'
+  | 'barrel'
+  | 'acid'
+  | 'cover'
+  | 'boulder'
+  | 'brazier'
+  | 'bugbomb'
+  | 'crate'
+  | 'fuelcan'
+  | 'furniture'
+  | 'lantern'
+  | 'lava'
+  | 'mirror'
+  | 'resinsac'
+  | 'ridge'
+  | 'rubble'
+  | 'statue'
+  | 'urn'
+  | 'vent'
+  | 'wreck'
 
 export interface HexCell {
   q: number

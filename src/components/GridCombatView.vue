@@ -265,7 +265,23 @@ const HAZ_IMG: Record<string, string> = {
   fire: '/assets/hazards/fire.png',
   barrel: '/assets/hazards/barrel.png',
   acid: '/assets/hazards/acid.png',
-  cover: '/assets/hazards/cover.png'
+  cover: '/assets/hazards/cover.png',
+  boulder: '/assets/hazards/boulder.png',
+  brazier: '/assets/hazards/brazier.png',
+  bugbomb: '/assets/hazards/bugbomb.png',
+  crate: '/assets/hazards/crate.png',
+  fuelcan: '/assets/hazards/fuelcan.png',
+  furniture: '/assets/hazards/furniture.png',
+  lantern: '/assets/hazards/lantern.png',
+  lava: '/assets/hazards/lava.png',
+  mirror: '/assets/hazards/mirror.png',
+  resinsac: '/assets/hazards/resinsac.png',
+  ridge: '/assets/hazards/ridge.png',
+  rubble: '/assets/hazards/rubble.png',
+  statue: '/assets/hazards/statue.png',
+  urn: '/assets/hazards/urn.png',
+  vent: '/assets/hazards/vent.png',
+  wreck: '/assets/hazards/wreck.png'
 }
 const hazImgOk = reactive<Record<string, boolean>>({})
 function hazImgReady(kind: string | undefined): boolean {

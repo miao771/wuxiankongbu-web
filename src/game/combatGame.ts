@@ -6,6 +6,7 @@ import type {
   HexCombatState,
   HexCell,
   Unit,
+  HazardKind,
   HexCoord,
   Ability,
   Outcome,
@@ -391,7 +392,8 @@ function applyDamage(
   ignoreDef = false,
   opts: { kind?: FxKind; faction?: Faction; by?: string } = {}
 ) {
-  const cover = cellAt(G, target.q, target.r)?.hazard === 'cover'
+  const onCell = cellAt(G, target.q, target.r)
+  const cover = !!onCell?.hazard && !!HAZARDS[onCell.hazard]?.cover
   let dmg = Math.max(1, raw - (ignoreDef ? 0 : Math.floor(target.def / 3)))
   if (cover) dmg = Math.max(1, Math.floor(dmg * 0.65))
   if (target.shield && target.shield > 0) {
@@ -416,16 +418,22 @@ function applyDamage(
   }
 }
 
-// 单位死亡若紧邻爆炸桶，引发连锁
+// 单位死亡若紧邻爆炸物，引发连锁
 function triggerHazardOnDeath(G: HexCombatState, dead: Unit) {
   for (const nb of neighbors(dead.q, dead.r)) {
     const cell = cellAt(G, nb.q, nb.r)
-    if (cell?.hazard === 'barrel') explodeBarrel(G, cell)
+    if (isExplosive(cell?.hazard)) explodeHazard(G, cell)
   }
 }
 
-function explodeBarrel(G: HexCombatState, cell: HexCell) {
-  const def = HAZARDS.barrel
+// 是否爆炸物（被命中或邻近死亡时引爆，如爆炸桶/燃料罐/圣甲虫瓮）
+function isExplosive(kind?: HazardKind): boolean {
+  const d = kind ? HAZARDS[kind] : undefined
+  return !!d && d.trigger === 'adjacentHit' && d.consume === true
+}
+
+function explodeHazard(G: HexCombatState, cell: HexCell) {
+  const def = HAZARDS[cell.hazard!]
   cell.hazard = undefined
   cell.hazardPower = undefined
   G.log.push('【爆炸桶】轰然炸开，火光吞没了周围一圈！')
@@ -444,8 +452,8 @@ function enterHazard(G: HexCombatState, u: Unit) {
   const cell = cellAt(G, u.q, u.r)
   if (!cell?.hazard || u.hp <= 0) return
   const def = HAZARDS[cell.hazard]
-  if (def.kind === 'barrel') {
-    explodeBarrel(G, cell)
+  if (isExplosive(def.kind)) {
+    explodeHazard(G, cell)
     return
   }
   if (def.trigger !== 'enter') return
@@ -492,7 +500,7 @@ function doAbility(G: HexCombatState, caster: Unit, ability: Ability, targetCoor
       const t = unitAt(G, c.q, c.r)
       if (t && t.id !== caster.id) applyDamage(G, t, pow, true, { kind: 'explosion', faction: caster.faction, by: caster.id })
       const cell = cellAt(G, c.q, c.r)
-      if (cell?.hazard === 'barrel') explodeBarrel(G, cell)
+      if (isExplosive(cell?.hazard)) explodeHazard(G, cell)
     }
   } else if (ability.kind === 'line') {
     G.log.push(`${caster.name} 射出【${ability.name}】！`)
@@ -501,7 +509,7 @@ function doAbility(G: HexCombatState, caster: Unit, ability: Ability, targetCoor
       const t = unitAt(G, c.q, c.r)
       if (t && t.id !== caster.id) applyDamage(G, t, pow, true, { kind: 'explosion', faction: caster.faction, by: caster.id })
       const cell = cellAt(G, c.q, c.r)
-      if (cell?.hazard === 'barrel') explodeBarrel(G, cell)
+      if (isExplosive(cell?.hazard)) explodeHazard(G, cell)
     }
   } else if (ability.kind === 'heal') {
     const t = unitAt(G, targetCoord.q, targetCoord.r)

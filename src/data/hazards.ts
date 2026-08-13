@@ -6,9 +6,10 @@ export interface HazardDef {
   name: string
   power: number // 伤害 / 减益强度
   desc: string
-  // 触发时机：unitEnter（单位移动进入时）| onAttack（被攻击命中相邻时，用于爆炸桶）
+  // 触发时机：unitEnter（单位移动进入时）| onAttack（被攻击命中相邻时，用于爆炸物）
   trigger: 'enter' | 'adjacentHit'
-  consume?: boolean // 触发后是否消失（爆炸桶）
+  consume?: boolean // 触发后是否消失（爆炸物）
+  cover?: boolean // 是否提供掩护（处于此格的单位受到伤害降低）
 }
 
 export const HAZARDS: Record<HazardKind, HazardDef> = {
@@ -39,7 +40,131 @@ export const HAZARDS: Record<HazardKind, HazardDef> = {
     name: '掩体',
     power: 0,
     desc: '提供掩护，处于此格的单位受到伤害降低。',
+    trigger: 'enter',
+    cover: true
+  },
+
+  // ===== 新增地形（美术已交付对应精灵 public/assets/hazards/{kind}.png）=====
+  boulder: {
+    kind: 'boulder',
+    name: '滚石',
+    power: 5,
+    desc: '松动的滚石碾过，碰撞受伤。',
     trigger: 'enter'
+  },
+  brazier: {
+    kind: 'brazier',
+    name: '火盆',
+    power: 8,
+    desc: '悬吊的火盆，踏入即被灼热舔舐。',
+    trigger: 'enter'
+  },
+  bugbomb: {
+    kind: 'bugbomb',
+    name: '爆虫囊',
+    power: 20,
+    desc: '异形爆虫囊，被攻击或邻近爆炸时重创一圈。',
+    trigger: 'adjacentHit',
+    consume: true
+  },
+  crate: {
+    kind: 'crate',
+    name: '集装箱',
+    power: 0,
+    desc: '集装箱掩体，提供掩护。',
+    trigger: 'enter',
+    cover: true
+  },
+  fuelcan: {
+    kind: 'fuelcan',
+    name: '燃料罐',
+    power: 22,
+    desc: '燃料罐，被命中即猛烈爆炸。',
+    trigger: 'adjacentHit',
+    consume: true
+  },
+  furniture: {
+    kind: 'furniture',
+    name: '家具',
+    power: 0,
+    desc: '倾倒的家具，切断怨灵视线、提供掩护。',
+    trigger: 'enter',
+    cover: true
+  },
+  lantern: {
+    kind: 'lantern',
+    name: '吊灯',
+    power: 6,
+    desc: '坠落的吊灯，砸中即灼烧。',
+    trigger: 'enter'
+  },
+  lava: {
+    kind: 'lava',
+    name: '熔岩',
+    power: 10,
+    desc: '炽热熔岩，踏入持续灼烧。',
+    trigger: 'enter'
+  },
+  mirror: {
+    kind: 'mirror',
+    name: '镜面',
+    power: 0,
+    desc: '破碎镜面偏折攻击，提供掩护。',
+    trigger: 'enter',
+    cover: true
+  },
+  resinsac: {
+    kind: 'resinsac',
+    name: '树脂爆囊',
+    power: 6,
+    desc: '粘稠树脂囊，踩破即被粘滞灼伤。',
+    trigger: 'enter'
+  },
+  ridge: {
+    kind: 'ridge',
+    name: '岩脊',
+    power: 0,
+    desc: '嶙峋岩脊，构成交叉火力掩体。',
+    trigger: 'enter',
+    cover: true
+  },
+  rubble: {
+    kind: 'rubble',
+    name: '瓦砾',
+    power: 4,
+    desc: '散落瓦砾，绊倒受伤。',
+    trigger: 'enter'
+  },
+  statue: {
+    kind: 'statue',
+    name: '石俑',
+    power: 0,
+    desc: '残破石俑，提供掩护。',
+    trigger: 'enter',
+    cover: true
+  },
+  urn: {
+    kind: 'urn',
+    name: '圣甲虫瓮',
+    power: 18,
+    desc: '封印圣甲虫的瓮，击中即爆裂。',
+    trigger: 'adjacentHit',
+    consume: true
+  },
+  vent: {
+    kind: 'vent',
+    name: '通风口',
+    power: 3,
+    desc: '喷涌的气流，轻微推挤与擦伤。',
+    trigger: 'enter'
+  },
+  wreck: {
+    kind: 'wreck',
+    name: '废弃车辆',
+    power: 22,
+    desc: '锈蚀的废弃车辆，被命中即爆炸。',
+    trigger: 'adjacentHit',
+    consume: true
   }
 }
 
@@ -74,7 +199,9 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 4, row: 2, kind: 'barrel' },
     { col: 1, row: 4, kind: 'cover' },
     { col: 2, row: 4, kind: 'cover' },
-    { col: 2, row: 1, kind: 'acid' }
+    { col: 2, row: 1, kind: 'acid' },
+    { col: 3, row: 0, kind: 'lantern' },
+    { col: 0, row: 2, kind: 'furniture' }
   ],
   // 咒怨：家具即掩体（切断怨灵视线），仅一盏吊灯可作爆发点——留白即是逃生空间
   juon: [
@@ -82,7 +209,8 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 3, row: 3, kind: 'cover' },
     { col: 4, row: 1, kind: 'cover' },
     { col: 1, row: 3, kind: 'cover' },
-    { col: 5, row: 1, kind: 'barrel' }
+    { col: 5, row: 1, kind: 'barrel' },
+    { col: 2, row: 4, kind: 'furniture' }
   ],
   // 死神来了：无战斗；仅作 ambush 兜底——空旷庭院，几乎无陷阱
   death: [
@@ -96,7 +224,9 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 3, row: 2, kind: 'acid' },
     { col: 6, row: 0, kind: 'barrel' },
     { col: 5, row: 1, kind: 'barrel' },
-    { col: 0, row: 4, kind: 'cover' }
+    { col: 0, row: 4, kind: 'cover' },
+    { col: 4, row: 2, kind: 'resinsac' },
+    { col: 1, row: 2, kind: 'resinsac' }
   ],
   // 侏罗纪：开阔地与集装箱掩体、燃料罐，留出包抄通道
   jurassic: [
@@ -105,7 +235,8 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 4, row: 2, kind: 'cover' },
     { col: 5, row: 4, kind: 'cover' },
     { col: 2, row: 1, kind: 'barrel' },
-    { col: 4, row: 1, kind: 'barrel' }
+    { col: 4, row: 1, kind: 'barrel' },
+    { col: 1, row: 2, kind: 'crate' }
   ],
   // 神鬼传奇：火把(火) + 圣甲虫瓮(爆炸桶) + 俑像(掩体)
   mummy: [
@@ -114,7 +245,9 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 2, row: 2, kind: 'cover' },
     { col: 4, row: 2, kind: 'cover' },
     { col: 5, row: 1, kind: 'barrel' },
-    { col: 1, row: 3, kind: 'barrel' }
+    { col: 1, row: 3, kind: 'barrel' },
+    { col: 3, row: 3, kind: 'urn' },
+    { col: 1, row: 2, kind: 'statue' }
   ],
   // 生化危机2·追踪者：满场燃烧瓦砾 + 废弃车辆掩体
   re2: [
@@ -125,7 +258,9 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 1, row: 3, kind: 'barrel' },
     { col: 3, row: 3, kind: 'barrel' },
     { col: 0, row: 4, kind: 'cover' },
-    { col: 5, row: 4, kind: 'cover' }
+    { col: 5, row: 4, kind: 'cover' },
+    { col: 4, row: 3, kind: 'fuelcan' },
+    { col: 2, row: 3, kind: 'wreck' }
   ],
   // 异形2·女王：卵场(酸液) + 树脂爆囊(爆炸桶) + 通风管掩体
   alien2: [
@@ -134,7 +269,8 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 4, row: 2, kind: 'acid' },
     { col: 5, row: 1, kind: 'barrel' },
     { col: 1, row: 3, kind: 'barrel' },
-    { col: 0, row: 4, kind: 'cover' }
+    { col: 0, row: 4, kind: 'cover' },
+    { col: 2, row: 1, kind: 'resinsac' }
   ],
   // 星河战队·虫潮：岩脊掩体(交叉火力) + 爆虫罐（团战若走标准棋盘亦适用）
   starship: [
@@ -142,7 +278,8 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 2, row: 1, kind: 'cover' },
     { col: 1, row: 4, kind: 'cover' },
     { col: 5, row: 1, kind: 'barrel' },
-    { col: 1, row: 3, kind: 'barrel' }
+    { col: 1, row: 3, kind: 'barrel' },
+    { col: 3, row: 0, kind: 'ridge' }
   ],
   // 魔戒·末日火山：熔岩(火)主导 + 窄崖岩掩体 + 滚石(爆炸桶)
   lotr: [
@@ -151,6 +288,9 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 5, row: 1, kind: 'fire' },
     { col: 3, row: 2, kind: 'fire' },
     { col: 1, row: 4, kind: 'cover' },
-    { col: 3, row: 3, kind: 'barrel' }
+    { col: 3, row: 3, kind: 'barrel' },
+    { col: 4, row: 3, kind: 'lava' },
+    { col: 2, row: 3, kind: 'ridge' },
+    { col: 5, row: 2, kind: 'lava' }
   ]
 }
