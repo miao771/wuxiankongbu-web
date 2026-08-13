@@ -1,6 +1,7 @@
 // 对话样例：主神播报 / 队友闲聊，用于演示 DialogueBox 立绘+打字机演出
 import type { DialogueLine } from '../game/types'
 import { CHU_CLUE_FLAGS, type ChuStanceFlag } from './story'
+import { portrait } from './portraits'
 
 export const LORD_GOD_BROADCAST: DialogueLine[] = [
   { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '欢迎回到主神空间，轮回者。', side: 'center' },
@@ -78,9 +79,29 @@ export const ADAM_TALK: DialogueLine[] = [
   { speaker: '亚当', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '队伍只是通往终局的筹码。你的楚轩，迟早会明白这一点。', side: 'right' }
 ]
 // 队伍 → 代表对峙台词（OtherTeamsView 触发）
+// P-23 · 恶魔队跨队对峙（核心高潮团战对手；demon→transformers）。
+// 立绘走 clone_chu 注册表；口吻冷峻、逻辑至上、带「我们本是同一人」宿命感；
+// 严禁剧透第二跳真相（复制体楚轩身份 / 终局 box_breaker），严禁决战口吻，保持「遭遇前对峙」张力上限。
+export const DEMON_TEAM_TALK: DialogueLine[] = [
+  { speaker: '复制体楚轩', portrait: portrait('clone_chu', 'neutral'), emotion: 'neutral', text: '（他站在你面前，轮廓与你熟悉的某个人重合——只是眼神里没有温度。）你们叫我们「黑暗镜像」。那只是你不肯承认：我们才是你剥去羁绊之后，最干净的样子。', side: 'right' },
+  { speaker: '复制体楚轩', portrait: portrait('clone_chu', 'neutral'), emotion: 'calm', text: '情绪是噪音。恐惧、犹豫、同伴——这些让你慢下来的东西，我们替你清掉了。所以这场团战，你其实在和「没有弱点的自己」打。', side: 'right' },
+  { speaker: '复制体楚轩', portrait: portrait('clone_chu', 'combat'), emotion: 'combat', text: '（他报出一串数字，像在念你的体检报告。）你的基因锁推进速率，我们同步过。区别只在于——你为谁而战，我们什么都不为。', side: 'right' },
+  { speaker: '复制体楚轩', portrait: portrait('clone_chu', 'neutral'), emotion: 'neutral', text: '别把这当成决战。我们只是你路径上的一面镜子。镜子不会输，也不会赢，它只是让你看清——你究竟在害怕什么。', side: 'right' }
+]
+// P-23 · 印洲队跨队对峙（首支被团战歼灭的对手；yinzhou→starship）。
+// 立绘走 demon_unit 注册表；语录素材取自 lore.ts:106（湿婆系语录）。
+// 宗教狂热 + 对「主神空间」的扭曲理解；严禁剧透第二跳真相，严禁决战口吻。
+export const YINZHOU_TEAM_TALK: DialogueLine[] = [
+  { speaker: '湿婆系成员', portrait: portrait('demon_unit', 'neutral'), emotion: 'neutral', text: '（他双手合十，指尖燃着幽蓝的火——那是湿婆的焚世之炎，也是毁灭与重生的权柄。）主神赐下的战场，不过是神祇试炼的沙盘。你们中洲队，也只是沙盘里的一群蝼蚁。', side: 'right' },
+  { speaker: '湿婆系成员', portrait: portrait('demon_unit', 'combat'), emotion: 'combat', text: '星河战场的虫群？那只是开胃菜。（他笑得虔诚而残忍。）真正的团战，是恶魔队——你们迟早会遇上的，比我们幸运，也比我们……更接近真相。', side: 'right' },
+  { speaker: '湿婆系成员', portrait: portrait('demon_unit', 'neutral'), emotion: 'neutral', text: '毁灭不是终点，是通往神位的阶梯。我们印洲队先于你们倒下，是因为我们更早触到了「门」。你们还在害怕死亡，我们已经把它当成了祈祷。', side: 'right' },
+  { speaker: '湿婆系成员', portrait: portrait('demon_unit', 'neutral'), emotion: 'calm', text: '（低声，像在念诵。）主神不是囚笼，是祭坛。你在里面挣扎得越久，献给它的香火就越旺。好好活着，中洲队——你的苦，是我们的供品。', side: 'right' }
+]
 export const TEAM_TALK: Record<string, DialogueLine[]> = {
   nanyanzhou: [...NIOS_TALK, ...IMHOTEP_TALK],
-  tianshen: [...SONGTIAN_TALK, ...LUOYINGLONG_TALK, ...ADAM_TALK]
+  tianshen: [...SONGTIAN_TALK, ...LUOYINGLONG_TALK, ...ADAM_TALK],
+  demon: DEMON_TEAM_TALK,
+  yinzhou: YINZHOU_TEAM_TALK
 }
 
 // 蜀山团战末节点 · 天神队再遇对峙（P-17）。你曾在末日裂隙亲手打散过他们，此处被「重新落下」，档案完好。
