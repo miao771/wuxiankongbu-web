@@ -601,7 +601,7 @@ export interface ChuResolutionPoint {
   when: string // 什么时候可用
   unlockIf: string // 解锁条件
   stances: ChuStanceFlag[] // 此处可置的表态
-  requiredForProvisional: boolean // 临时终点期，box_breaker 是否依赖此点
+  requiredForProvisional: boolean // @deprecated (X-15 后失效) 原「临时终点期 box_breaker 是否依赖此点」；X-15 迁移后 box_breaker 改走 canonical（基因锁5+真相链 boxSeen/secondLeapKnown/throneClaimed），不再依赖 chu 表态，字段不再驱动任何判定，仅留历史可读性
   note: string
 }
 
@@ -630,9 +630,10 @@ export const CHU_RESOLUTION_POINTS: ChuResolutionPoint[] = [
     stances: ['chuShielded', 'chuConfronted', 'chuReported'],
     requiredForProvisional: true,
     note:
-      '**主落点，不可省略**。它是临时终点期唯一能在 box_breaker 判定之前落定表态的位置：' +
-      'R1 可被错过，R3 在 transformers 之后。玩家在此仍可选择「什么都不做」——' +
-      '不置任何 stance，临时期真结局因此不可达。这是设计意图（真结局本就苛刻），不是漏判。'
+      '**主落点，叙事上不可省略**（楚轩线「被接纳」弧光的最佳落点）。' +
+      '⚠️ 历史口径修正（X-15 后）：box_breaker 真结局现由真相链（boxSeen/secondLeapKnown/throneClaimed）门控，' +
+      '不再依赖 chu 表态——「不置 stance 导致临时期真结局不可达」的旧说已作废，缺失 chu 表态不会阻断真结局。' +
+      'R2 仍建议安排在 transformers 火种源共鸣之后、团战之前，让玩家在终局前完成楚轩线叙事弧，但这是体验而非门槛。'
   },
   {
     id: 'R3',
