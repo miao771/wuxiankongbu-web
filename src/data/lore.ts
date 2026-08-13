@@ -127,7 +127,12 @@ export const TEAM_MEMBERS: LoreMember[] = [
   // 南炎洲队（智将宿敌）
   { id: 'n_nios', team: 'nanyanzhou', name: '尼奥斯', role: '智将', personality: '沉静如水的谋士，楚轩的宿敌', archetype: 'intel', quote: '团战的胜负不在武力，而在谁先算清对方的心魔。中洲队的楚轩……是我唯一的对手。' },
   { id: 'n_imhotep', team: 'nanyanzhou', name: '伊莫顿', role: '亡灵祭司', personality: '怨毒而忠诚，护主至上', archetype: 'cultivation', quote: '亡灵的诅咒能撕开血肉，却撕不开命运。下一座副本，小心会动的土地。' },
-  { id: 'n_firemage', team: 'nanyanzhou', name: '火系法师', role: '元素炮台', personality: '暴躁，信任火焰', archetype: 'tech', quote: '在我的火墙面前，效率是最无用的词汇。' }
+  { id: 'n_firemage', team: 'nanyanzhou', name: '火系法师', role: '元素炮台', personality: '暴躁，信任火焰', archetype: 'tech', quote: '在我的火墙面前，效率是最无用的词汇。' },
+  // 印洲队（首支被团战歼灭；P-24 交付最小人设，W-19 裁定二 (b)，强度弱于天神/恶魔队）
+  { id: 'y_shiva', team: 'yinzhou', name: '湿婆系成员', role: '神性单位', personality: '焚世之炎与重生的权柄，视战场为神祇试炼的沙盘。', archetype: 'cultivation', quote: '星河战场的虫群？那只是开胃菜。真正的团战，是恶魔队——你们迟早会遇上的。' },
+  // 北冰洲队（寒地强队；P-24 交付最小人设，W-19 裁定二 (b)，强度弱于天神/恶魔队）
+  { id: 'b_xuena', team: 'beibingzhou', name: '雪娜', role: '冰系操控者', personality: '冷峻沉静，学会冻住自己的一部分以熬过风暴。', archetype: 'tech', quote: '主神空间的冷，比北极的风更不讲道理。我们学会的不是赢，是冻住自己的一部分，等风暴过去。' },
+  { id: 'b_ice', team: 'beibingzhou', name: '冰系操控者', role: '冰系操控者', personality: '出手克制，尚未到需要中洲队全力应对的地步。', archetype: 'tech', quote: '别紧张。我们不是来决战的——你还没走到需要我们出全力的地方。' }
 ]
 
 export function membersOf(teamId: string): LoreMember[] {
