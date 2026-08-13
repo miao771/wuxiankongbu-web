@@ -4,9 +4,9 @@ import { CHU_CLUE_FLAGS, type ChuStanceFlag } from './story'
 import { portrait } from './portraits'
 
 export const LORD_GOD_BROADCAST: DialogueLine[] = [
-  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '欢迎回到主神空间，轮回者。', side: 'center' },
-  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '下一次投放将在休整后开始。请在兑换中心强化，或于训练区锤炼肉体。', side: 'center' },
-  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '提示：基因锁无法被“兑换”，只能在绝境中自行突破。', side: 'center' }
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '你回来了。或者说，被退回来了。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '下一次投掷的名单已经写好，只是还没轮到你。趁这点空隙，去兑换中心把自己打磨得更经用些。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '基因锁兑换不了。它只在你快死的那一下，自己裂开。别指望我替你说这句话。', side: 'center' }
 ]
 
 export const CHU_TALK: DialogueLine[] = [
@@ -616,3 +616,36 @@ export const COMPANION_COMBAT_LINES: Record<string, CompanionCombatLines> = {
     ]
   }
 }
+
+// ============================================================================
+// P-29 · 首入沉浸感补完（主神空间落地 + 坠入仪式 叙事文本）
+// 解决「点 YES → 进主神空间 → 进副本，演出太儿戏、不恐怖、无电影感」：
+//   · PrologueView 现有硬代码 BROADCAST 是「教程式任务简报」（"你的第一个任务已选定：生化危机1"），
+//     像菜单而非神谕 → 用 PROLOGUE_ARRIVAL 替换（冰冷、占有感、非简报）。
+//   · 「坠入副本」这一无限恐怖招牌恐怖 beat 全仓缺失（X-21 投放仪式组件未建）→ 用 DROP_CEREMONY 给文本，待引擎接出。
+// 纪律：纯内容层；引擎侧须把 PrologueView 的硬代码 BROADCAST 改为读 PROLOGUE_ARRIVAL，
+//       并把 DROP_CEREMONY 接进 X-21 投放仪式序列（派单见 ITERATION_BACKLOG X-21/X-27）；
+//       不碰 .vue / UI / start.ink（start.ink 为 storyline 权属）。
+// ============================================================================
+
+/** 序章·空荡主神空间的第一次宣判（替代 PrologueView 硬代码 BROADCAST）：占有而非简报。 */
+export const PROLOGUE_ARRIVAL: DialogueLine[] = [
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '……你醒了。不，你没有被允许睡过。是我让你「以为」你醒着。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '这片虚空没有墙——因为你不需要墙。你出不去，和有没有门没有关系。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '我选中你，不是因为你特别。是因为你刚好「可以被投掷」。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '下一站，会是一段别人的噩梦。你会在里面醒来，记不起自己怎么来的——那不是失误，是规矩。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '活下来，你才有机会问我「为什么是你」。死在里面，连这个问题都不会留下。', side: 'center' }
+]
+
+/**
+ * 坠入仪式 · 叙事脚本（对应 X-21 投放仪式序列组件）。
+ * 玩家点「投放」后：黑屏 → 光球脉动特写 → 倒数 → 切白 → 在副本里「醒来」。
+ * 本表为「醒来那一刻」的旁白/独白，营造"被掷入他人噩梦、无过渡记忆"的招牌恐怖感。
+ * 引擎在白光退去、副本场景首帧时逐行浮现；可配合 AU-10 heartbeat 音。
+ */
+export const DROP_CEREMONY: DialogueLine[] = [
+  { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（白光退去。你听见自己的呼吸，比记忆里快。地板、天花板、空气的味道——全都不认识。）', side: 'center' },
+  { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'neutral', text: '（我想不起是怎么来的。上一秒还在那片虚空，下一秒……已经站在了这里。）', side: 'right' },
+  { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（远处有动静。不是欢迎，是某种「活物」察觉了你的存在。你低头看自己的手——还在，至少这一刻还在。）', side: 'center' },
+  { speaker: '你', portrait: '/assets/avatars/player.png', emotion: 'combat', text: '（主神最后一句在脑子里回响："活下来，你才有机会问为什么。"——好。先活。）', side: 'right' }
+]
