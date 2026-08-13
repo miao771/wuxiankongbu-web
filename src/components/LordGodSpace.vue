@@ -20,7 +20,7 @@ import SquadPanel from './SquadPanel.vue'
 import RepairBay from './RepairBay.vue'
 import ChangeLogView from './ChangeLogView.vue'
 import DialogueBox from './DialogueBox.vue'
-import { DROP_CEREMONY, SCENARIO_COLD_OPEN } from '../data/dialogues'
+import { DROP_CEREMONY, SCENARIO_COLD_OPEN, PLAZA_RUMORS } from '../data/dialogues'
 import type { DialogueLine } from '../game/types'
 import { sfx } from '../game/audio'
 
@@ -135,6 +135,25 @@ function finalizeDrop() {
 function skipDrop() {
   finalizeDrop()
 }
+
+// X-25：广场「其它轮回者」存在感——剪影 + 飘字流言（消费 PLAZA_RUMORS，零新 PNG，不挡导航菜单）
+function rumorVisible(r: { gate?: string }): boolean {
+  switch (r.gate) {
+    case 'outpost': return true // 广场前哨入口常驻
+    case 'otherTeams': return !!game.player.flags['teamBattleWon']
+    case 'cleared:re': return game.completedScenarios.includes('re')
+    case 'replay': return game.completedScenarios.length > 0
+    case 'afterTeamBattle': return !!game.player.flags['teamBattleWon']
+    default: return true
+  }
+}
+const visibleRumors = computed(() => PLAZA_RUMORS.filter(rumorVisible))
+const rumorIdx = ref(0)
+const currentRumor = computed(() =>
+  visibleRumors.value.length ? visibleRumors.value[rumorIdx.value % visibleRumors.value.length] : null
+)
+let rumorTimer: number | undefined = window.setInterval(() => { rumorIdx.value++ }, 6000)
+onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
 </script>
 
 <template>
@@ -331,9 +350,19 @@ function skipDrop() {
             </div>
           </div>
 
-          <SquadPanel />
+            <SquadPanel />
+          </div>
+
+          <!-- X-25：广场「其它轮回者」存在感——剪影 + 飘字流言（消费 PLAZA_RUMORS，零新 PNG，不挡导航） -->
+          <div class="plaza-life" aria-hidden="true">
+            <div class="plaza-silhouettes">
+              <span class="sil" v-for="n in 5" :key="n" :style="{ animationDelay: n * 0.55 + 's' }"></span>
+            </div>
+            <div v-if="currentRumor" class="plaza-rumor" :key="rumorIdx">
+              <span class="plaza-rumor-text">{{ currentRumor.text }}</span>
+            </div>
+          </div>
         </div>
-      </div>
 
       <ExchangeCenter v-else-if="room === 'exchange'" />
       <PersonalRoom v-else-if="room === 'room'" />
@@ -486,4 +515,67 @@ function skipDrop() {
 .dc-fade-enter-active { transition: opacity 0.4s ease; }
 .dc-fade-leave-active { transition: opacity 0.35s ease; }
 .dc-fade-enter-from, .dc-fade-leave-to { opacity: 0; }
+
+/* X-25：广场「其它轮回者」存在感（剪影 + 飘字流言，零新 PNG，不挡导航） */
+.plaza-life {
+  pointer-events: none;
+  user-select: none;
+  margin-top: 2px;
+  padding: 16px 4px 8px;
+  border-top: 1px dashed rgba(183, 156, 240, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.plaza-silhouettes {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  height: 46px;
+}
+.plaza-silhouettes .sil {
+  position: relative;
+  width: 15px;
+  height: 38px;
+  border-radius: 8px 8px 5px 5px;
+  background: linear-gradient(180deg, rgba(183, 156, 240, 0.30), rgba(122, 92, 208, 0.08));
+  opacity: 0.5;
+  animation: silBob 4s ease-in-out infinite;
+}
+.plaza-silhouettes .sil::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(183, 156, 240, 0.32), rgba(122, 92, 208, 0.10));
+}
+@keyframes silBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.plaza-rumor {
+  height: 22px;
+  overflow: hidden;
+}
+.plaza-rumor-text {
+  display: inline-block;
+  max-width: 92vw;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(232, 224, 232, 0.5);
+  text-shadow: 0 0 10px rgba(122, 92, 208, 0.25);
+  animation: rumorFloat 6s ease-in-out;
+}
+@keyframes rumorFloat {
+  0% { opacity: 0; transform: translateY(10px); }
+  15% { opacity: 0.85; transform: translateY(0); }
+  82% { opacity: 0.85; transform: translateY(-3px); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
 </style>
