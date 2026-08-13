@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, watch, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { usePlayerStore } from '../stores/player'
 import { useSquadStore } from '../stores/squad'
+import { useSettingsStore } from '../stores/settings'
 import { OUTPOST_BATTLE } from '../data/balance'
 import { startAmbience, stopAmbience, LORD_ROOM_ZONE } from '../game/audio'
 import ExchangeCenter from './ExchangeCenter.vue'
@@ -17,8 +19,14 @@ import OtherTeamsView from './OtherTeamsView.vue'
 import SquadPanel from './SquadPanel.vue'
 import RepairBay from './RepairBay.vue'
 import ChangeLogView from './ChangeLogView.vue'
+import DialogueBox from './DialogueBox.vue'
+import { DROP_CEREMONY, SCENARIO_COLD_OPEN } from '../data/dialogues'
+import type { DialogueLine } from '../game/types'
+import { sfx } from '../game/audio'
 
 const game = usePlayerStore()
+const settings = useSettingsStore()
+const { t } = useI18n()
 type Room = 'square' | 'exchange' | 'room' | 'squad' | 'rooms' | 'bag' | 'bar' | 'other' | 'board' | 'train' | 'forge' | 'repair'
 const room = ref<Room>('square')
 const showChangelog = ref(false)
@@ -32,19 +40,19 @@ watch(
 )
 onUnmounted(() => stopAmbience())
 
-const nav: { id: Room; label: string; icon: string }[] = [
-  { id: 'square', label: '主神广场', icon: '◉' },
-  { id: 'exchange', label: '兑换中心', icon: '⬡' },
-  { id: 'room', label: '个人房间', icon: '⌂' },
-  { id: 'squad', label: '队友宿舍', icon: '⚑' },
-  { id: 'rooms', label: '队友房间', icon: '🚪' },
-  { id: 'bag', label: '纳戒', icon: '💍' },
-  { id: 'bar', label: '酒吧情报所', icon: '🍺' },
-  { id: 'other', label: '其它队伍', icon: '🌐' },
-  { id: 'board', label: '任务公告板', icon: '☰' },
-  { id: 'repair', label: '修复舱', icon: '✚' },
-  { id: 'train', label: '训练区', icon: '⚔' },
-  { id: 'forge', label: '制造工坊', icon: '⚙' }
+const nav: { id: Room; key: string; icon: string }[] = [
+  { id: 'square', key: 'nav.square', icon: '◉' },
+  { id: 'exchange', key: 'nav.exchange', icon: '⬡' },
+  { id: 'room', key: 'nav.room', icon: '⌂' },
+  { id: 'squad', key: 'nav.squad', icon: '⚑' },
+  { id: 'rooms', key: 'nav.rooms', icon: '🚪' },
+  { id: 'bag', key: 'nav.bag', icon: '💍' },
+  { id: 'bar', key: 'nav.bar', icon: '🍺' },
+  { id: 'other', key: 'nav.other', icon: '🌐' },
+  { id: 'board', key: 'nav.board', icon: '☰' },
+  { id: 'repair', key: 'nav.repair', icon: '✚' },
+  { id: 'train', key: 'nav.train', icon: '⚔' },
+  { id: 'forge', key: 'nav.forge', icon: '⚙' }
 ]
 
 // 前哨战（团战/复制体）首胜与否：正典允许反复挑战，但复胜只折算线索性微额（A-12），
@@ -67,6 +75,66 @@ function dangerLabel(t: number) {
 }
 const assigned = computed(() => game.nextMission)
 const assignedDanger = computed(() => (assigned.value ? dangerLabel(dangerOf(assigned.value.id)) : null))
+
+// X-21：投放仪式序列——点「投放」→ 黑屏（光球脉动特写 + W-20 倒计时文案）→ 切白
+// → DROP_CEREMONY（与 AU-10 心跳同步）→ 副本专属冷开场 SCENARIO_COLD_OPEN[id] → 进入副本。
+// 红线：侧线三副本走「侧线 · 你将前往」不显示 {n}；重温走「记录正在回放」。{n}=cycles+1。
+// 序列 ≤10s、可跳过；纯前端演出，不碰内容数据 / WORLDBIBLE。
+const SIDE_IDS = ['maze', 'traiter', 'cognito'] // 规则系扩展副本（X-20 待接线），仅用于仪式变体判定，非内容
+const dropping = ref(false)
+const dropStep = ref<'black' | 'white' | 'story'>('black')
+const pendingDeployId = ref<string | null>(null)
+const narrateStage = ref(0) // 0 = DROP_CEREMONY，1 = SCENARIO_COLD_OPEN
+const ceremonyLines = ref<DialogueLine[]>([])
+let dropTimers: number[] = []
+
+function dropCountdownText(id: string): string {
+  const s = game.scenarioList.find((x) => x.id === id)
+  const title = s?.title ?? '未知副本'
+  if (SIDE_IDS.includes(id)) return `侧线 · 你将前往：${title}`
+  if (game.completedScenarios.includes(id)) return `记录正在回放：${title}`
+  return `第 ${game.player.cycles + 1} 轮 · 你将前往：${title}`
+}
+function startDrop(id: string) {
+  if (dropping.value) return
+  dropping.value = true
+  dropStep.value = 'black'
+  pendingDeployId.value = id
+  narrateStage.value = 0
+  ceremonyLines.value = []
+  // 黑屏 ~4.5s → 切白 ~0.6s → 叙事（脚本化总时长 ~5.2s，玩家可随时跳过）
+  dropTimers.push(window.setTimeout(() => { dropStep.value = 'white' }, 4500))
+  dropTimers.push(
+    window.setTimeout(() => {
+      dropStep.value = 'story'
+      narrateStage.value = 0
+      ceremonyLines.value = DROP_CEREMONY
+      if (settings.audioOn) sfx('heartbeat', 2)
+    }, 5200)
+  )
+}
+function onCeremonyFinished() {
+  if (narrateStage.value === 0) {
+    narrateStage.value = 1
+    const id = pendingDeployId.value
+    ceremonyLines.value = id ? (SCENARIO_COLD_OPEN[id] ?? []) : []
+    return
+  }
+  finalizeDrop()
+}
+function finalizeDrop() {
+  dropTimers.forEach(clearTimeout)
+  dropTimers = []
+  const id = pendingDeployId.value
+  dropping.value = false
+  dropStep.value = 'black'
+  pendingDeployId.value = null
+  ceremonyLines.value = []
+  if (id) game.enterScenario(id)
+}
+function skipDrop() {
+  finalizeDrop()
+}
 </script>
 
 <template>
@@ -102,7 +170,7 @@ const assignedDanger = computed(() => (assigned.value ? dangerLabel(dangerOf(ass
             v-if="room === n.id"
             class="absolute left-0 top-0 h-full w-[3px] bg-emberlit"
           ></span>
-          <i class="mr-2 not-italic opacity-70">{{ n.icon }}</i>{{ n.label }}
+          <i class="mr-2 not-italic opacity-70">{{ n.icon }}</i>{{ t(n.key) }}
         </button>
       </nav>
 
@@ -112,7 +180,14 @@ const assignedDanger = computed(() => (assigned.value ? dangerLabel(dangerOf(ass
         @click="game.purifyXinmo()"
         class="btn btn-sm w-full border border-psi/50 text-psilit hover:bg-psi/15"
       >
-        ✦ 净化心魔
+        {{ t('hub.purify') }}
+      </button>
+
+      <button
+        @click="settings.toggleLocale()"
+        class="btn btn-sm w-full border border-frost/40 text-frost/80 hover:bg-frost/10"
+      >
+        {{ t('lang.toggle') }}
       </button>
     </aside>
 
@@ -159,20 +234,19 @@ const assignedDanger = computed(() => (assigned.value ? dangerLabel(dangerOf(ass
 
             <div class="min-w-0 text-center sm:text-left">
               <h2 class="font-display text-xl font-semibold tracking-wide text-psilit">
-                主神光球
+                {{ t('hub.title') }}
               </h2>
               <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-bone/60">
-                冰冷的机械音在颅内响起：「轮回者，你的价值由生存次数衡量。选择副本，或以奖励点强化自身。
-                记住——失败即抹杀，这里没有第二次机会。」
+                {{ t('hub.desc') }}
               </p>
               <div class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
-                <span class="chip chip-psi">在线轮回者 · 3</span>
-                <span class="chip">主神指派 · 1</span>
+                <span class="chip chip-psi">{{ t('hub.onlineCyclers') }}</span>
+                <span class="chip">{{ t('hub.lordAssign') }}</span>
                 <span class="chip" title="不蒜子站点访问统计（第三方免费服务）">
-                  今日回归 · <span id="busuanzi_value_site_pv">—</span>
+                  {{ t('hub.returnToday') }} · <span id="busuanzi_value_site_pv">—</span>
                 </span>
                 <button class="chip chip-psi cursor-pointer transition-colors hover:border-frost/60" @click="showChangelog = true">
-                  ✦ 更新日志
+                  {{ t('hub.changelog') }}
                 </button>
               </div>
             </div>
@@ -183,7 +257,7 @@ const assignedDanger = computed(() => (assigned.value ? dangerLabel(dangerOf(ass
           <div class="space-y-4 lg:col-span-2">
             <!-- 副本列表：仅显示主神当前指派（不可自选） -->
             <div class="panel p-4">
-              <h3 class="panel-hd">投放副本</h3>
+              <h3 class="panel-hd">{{ t('hub.dropTitle') }}</h3>
               <div
                 v-if="assigned"
                 class="lift group relative overflow-hidden rounded-xl border border-rust/70"
@@ -215,43 +289,43 @@ const assignedDanger = computed(() => (assigned.value ? dangerLabel(dangerOf(ass
                   </div>
 
                   <button
-                    @click="game.enterScenario(assigned.id)"
+                    @click="startDrop(assigned.id)"
                     class="btn btn-sm btn-primary mt-2.5 w-full"
                   >
-                    接受指派 · 进入 {{ assigned.mainTask }}
+                    {{ t('hub.deployBtn') }} {{ assigned.mainTask }}
                   </button>
                 </div>
               </div>
               <div v-else class="rounded-lg border border-jade/40 bg-jade/5 p-3 text-sm text-jade">
-                主神已无新的指派——所有投放副本均已完成。
+                {{ t('hub.allCleared') }}
               </div>
             </div>
 
             <!-- 危险区：团战 / 复制体 -->
             <div class="grid gap-3 sm:grid-cols-2">
               <div class="panel panel-danger animate-dangerPulse p-4">
-                <h3 class="panel-hd panel-hd-danger !mb-1.5">团战 · 恶魔队</h3>
+                <h3 class="panel-hd panel-hd-danger !mb-1.5">{{ t('hub.demonTitle') }}</h3>
                 <p class="text-xs leading-relaxed text-bone/60">
-                  你内心的黑暗面已凝聚成形。中洲队最凶险的试炼——败北则心魔翻涌上涨、不触发抹杀；胜利仅获奖励点，不复产支线剧情。
+                  {{ t('hub.demonDesc') }}
                 </p>
                 <p v-if="demonWon" class="mt-2 text-[11px] leading-relaxed text-goldlit/70">
-                  已首胜。前哨可反复挑战，但主神只为第一次试炼付账——复胜仅折算 {{ repeatPct }}% 奖励点，不再产支线剧情。
+                  {{ t('hub.demonWon', { pct: repeatPct }) }}
                 </p>
                 <button @click="game.startTeamBattle()" class="btn btn-sm btn-danger mt-3 w-full">
-                  ⚔ 匹配团战
+                  {{ t('hub.demonBtn') }}
                 </button>
               </div>
 
               <div class="panel panel-danger p-4">
-                <h3 class="panel-hd panel-hd-danger !mb-1.5">复制体战</h3>
+                <h3 class="panel-hd panel-hd-danger !mb-1.5">{{ t('hub.cloneTitle') }}</h3>
                 <p class="text-xs leading-relaxed text-bone/60">
-                  主神造物——你最强队友的完美复制体。拥有本体全部力量却无恐惧，是检验小队成色的镜像宿敌。败北则心魔翻涌上涨、不触发抹杀。
+                  {{ t('hub.cloneDesc') }}
                 </p>
                 <p v-if="cloneWon" class="mt-2 text-[11px] leading-relaxed text-goldlit/70">
-                  已首胜。复制体可反复匹配，但复胜仅折算 {{ repeatPct }}% 奖励点，不再产支线剧情。
+                  {{ t('hub.cloneWon', { pct: repeatPct }) }}
                 </p>
                 <button @click="game.startCloneBattle()" class="btn btn-sm btn-danger mt-3 w-full">
-                  ⚔ 匹配复制体战
+                  {{ t('hub.cloneBtn') }}
                 </button>
               </div>
             </div>
@@ -275,5 +349,141 @@ const assignedDanger = computed(() => (assigned.value ? dangerLabel(dangerOf(ass
     </div>
 
     <ChangeLogView v-if="showChangelog" @close="showChangelog = false" />
+
+    <!-- X-21 投放仪式序列覆盖层：黑屏（光球脉动 + W-20 倒计时）→ 切白 → 叙事（DROP_CEREMONY → SCENARIO_COLD_OPEN） -->
+    <transition name="dc-fade">
+      <div v-if="dropping" class="drop-ceremony" @click="skipDrop">
+        <template v-if="dropStep === 'black'">
+          <div class="dc-orb-wrap">
+            <div class="dc-orb-halo"></div>
+            <div class="dc-orb"></div>
+          </div>
+          <div class="dc-count">{{ dropCountdownText(pendingDeployId || '') }}</div>
+          <div class="dc-hint">点击任意处跳过仪式</div>
+        </template>
+        <div v-else-if="dropStep === 'white'" class="dc-white"></div>
+        <div v-else class="dc-story" @click.stop>
+          <DialogueBox :lines="ceremonyLines" @finished="onCeremonyFinished" />
+          <button class="dc-skip" @click="skipDrop">跳过 ▸</button>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
+
+<style scoped>
+.drop-ceremony {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: #000;
+  overflow: hidden;
+  cursor: pointer;
+}
+/* 黑屏：光球脉动特写 */
+.dc-orb-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dc-orb {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #ffffff 0%, #d8caf7 18%, #7a5cd0 52%, #2c1d5c 100%);
+  box-shadow:
+    0 0 34px 8px rgba(183, 156, 240, 0.75),
+    0 0 90px 20px rgba(122, 92, 208, 0.55),
+    inset -10px -12px 30px rgba(20, 10, 45, 0.7);
+  animation: dcOrbPulse 2.4s ease-in-out infinite;
+}
+.dc-orb-halo {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(122, 92, 208, 0.3) 0%, transparent 62%);
+  animation: dcHaloPulse 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes dcOrbPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.07); filter: brightness(1.2); }
+}
+@keyframes dcHaloPulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+.dc-count {
+  max-width: min(90vw, 720px);
+  padding: 0 20px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(15px, 3vw, 22px);
+  letter-spacing: 0.12em;
+  color: #b79cf0;
+  text-shadow: 0 0 16px rgba(122, 92, 208, 0.6);
+  animation: dcCountGlow 2s ease-in-out infinite;
+}
+@keyframes dcCountGlow {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; text-shadow: 0 0 24px rgba(122, 92, 208, 0.9); }
+}
+.dc-hint {
+  position: absolute;
+  bottom: 26px;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: rgba(232, 224, 232, 0.32);
+}
+/* 切白 */
+.dc-white {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #ffffff 0%, #eaf3ff 40%, #cfe0ff 100%);
+  animation: dcWhite 0.55s ease-out forwards;
+}
+@keyframes dcWhite { from { opacity: 0; } to { opacity: 1; } }
+/* 叙事面板 */
+.dc-story {
+  width: calc(100% - 48px);
+  max-width: 680px;
+  height: min(72vh, 560px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: rgba(13, 11, 16, 0.92);
+  border: 1px solid rgba(122, 92, 208, 0.4);
+  box-shadow: 0 0 0 1px rgba(122, 92, 208, 0.18), 0 0 40px -8px rgba(122, 92, 208, 0.6);
+  overflow: hidden;
+  cursor: default;
+}
+.dc-skip {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  padding: 6px 14px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: rgba(232, 224, 232, 0.6);
+  border: 1px solid rgba(232, 224, 232, 0.24);
+  border-radius: 8px;
+  background: rgba(13, 11, 16, 0.6);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.dc-skip:hover { color: #e8e0e8; border-color: rgba(232, 224, 232, 0.5); }
+/* 覆盖层淡入淡出 */
+.dc-fade-enter-active { transition: opacity 0.4s ease; }
+.dc-fade-leave-active { transition: opacity 0.35s ease; }
+.dc-fade-enter-from, .dc-fade-leave-to { opacity: 0; }
+</style>
