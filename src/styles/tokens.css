@@ -1,0 +1,103 @@
+/* ============================================================
+   无限恐怖 · 主神空间 —— 设计 Token（视觉总监 / art 专属）
+   ------------------------------------------------------------
+   权威来源：ART_GUIDE.md §2（设计 Token）
+   本文件是「视觉语言」的唯一可写真相源，由 art 角色独占
+   （见 FILE_OWNERS.md / scripts/check_scope.mjs 的 art.allow）。
+   任何视觉升级（色板 / 间距 / 圆角 / 字号调整）只改这里 +
+   ART_GUIDE §2，不要去散落改 .vue / style.css 里的裸 hex。
+
+   消费方：
+   - src/style.css 通过 @import 引入，已用 var(--color-*) 引用
+     （body 正文色锚定 --color-bone）。
+   - 工程部（Role 7）应将 tailwind.config.js 的 colors 接成
+     rgb(var(--rgb-*) / <alpha-value>)，使 .vue 的 Tailwind 类
+     与本文档同源（见 NEEDS_ART 派单 A-TK-CONV）。
+
+   ---- 2026-08-13 收敛决议（视觉总监） ----
+   原 tokens.css 仅 8 色且为「未落地的哑光旧规」(#c45c26 等)，
+   与已上线、经 30+ 组件验证的 tailwind 调色板严重分歧。
+   本次将「已上线的 tailwind 调色板」立为唯一正典（属规范
+   追认，非换主色），并补齐 8 个结构色，使本文件成为完整
+   真相源。ART_GUIDE §2.1 同步更新。
+   ============================================================ */
+
+:root {
+  /* ============================================================
+     色板（HEX 来自 ART_GUIDE §2.1 · 2026-08-13 收敛正典）
+     --rgb-* 为通道三元组，供 tailwind `rgb(var(--rgb-X) / <alpha>)`
+     与 style.css `rgb(var(--rgb-X) / 0.4)` 透明写法共用。
+     --color-* 由 --rgb-* 派生，作不透明直用。
+     ============================================================ */
+
+  /* —— 基底：由深到浅 —— */
+  --rgb-void:    5 4 10;        /* #05040a 最深虚空底 */
+  --rgb-ash:     13 11 16;      /* #0d0b10 页面主底 / 暗角（绝不作文字色） */
+  --rgb-coal:    21 17 25;      /* #151119 下沉面板底 */
+  --rgb-steel:   43 47 54;      /* #2b2f36 金属面板 / 边框 */
+
+  /* —— 锈蚀金属 —— */
+  --rgb-rust:    58 42 38;      /* #3a2a26 锈边 / 分隔 */
+  --rgb-rustlit: 107 74 60;     /* #6b4a3c 锈亮 / hover 描边 */
+
+  /* —— 血色系（危险 / 基因锁 / 战斗） —— */
+  --rgb-blooddeep: 74 12 12;    /* #4a0c0c 深血底 */
+  --rgb-blood:     139 26 26;   /* #8b1a1a 血 / 危险主 */
+  --rgb-ember:     192 57 43;   /* #c0392b 暗燃红 */
+  --rgb-emberlit:  227 93 67;   /* #e35d43 基因锁 / 扣血 / 战斗强调 */
+
+  /* —— 主神神性紫（魔法 / 修真 / 高维） —— */
+  --rgb-psi:      122 92 208;   /* #7a5cd0 主神紫主 */
+  --rgb-psilit:   183 156 240;  /* #b79cf0 紫亮 / 异常态 */
+
+  /* —— 经济色（奖励点 / 支线） —— */
+  --rgb-gold:     201 162 39;   /* #c9a227 奖励点主 */
+  --rgb-goldlit:  236 203 99;   /* #eccb63 稀有 / 成就亮 */
+
+  /* —— 自然 / 生存 —— */
+  --rgb-jade:     63 185 138;   /* #3fb98a 治疗 / 生存 / 正面 Buff */
+
+  /* —— 科技 / 信息 —— */
+  --rgb-frost:    90 169 214;   /* #5aa9d6 科技 / 主神 / 精神力 */
+
+  /* —— 文字 —— */
+  --rgb-bone:     232 224 232;  /* #e8e0e8 正文 / 主要文字 / 图标亮态 */
+  --rgb-dust:     158 148 160;  /* #9e94a0 次要文字 / 禁用态 / 描述 */
+
+  /* 派生不透明变量（直用） */
+  --color-void:    rgb(var(--rgb-void));
+  --color-ash:     rgb(var(--rgb-ash));
+  --color-coal:    rgb(var(--rgb-coal));
+  --color-steel:   rgb(var(--rgb-steel));
+  --color-rust:    rgb(var(--rgb-rust));
+  --color-rustlit: rgb(var(--rgb-rustlit));
+  --color-blooddeep: rgb(var(--rgb-blooddeep));
+  --color-blood:   rgb(var(--rgb-blood));
+  --color-ember:   rgb(var(--rgb-ember));
+  --color-emberlit: rgb(var(--rgb-emberlit));
+  --color-psi:     rgb(var(--rgb-psi));
+  --color-psilit:  rgb(var(--rgb-psilit));
+  --color-gold:    rgb(var(--rgb-gold));
+  --color-goldlit: rgb(var(--rgb-goldlit));
+  --color-jade:    rgb(var(--rgb-jade));
+  --color-frost:   rgb(var(--rgb-frost));
+  --color-bone:    rgb(var(--rgb-bone));
+  --color-dust:    rgb(var(--rgb-dust));
+
+  /* —— 间距（ART_GUIDE §2.3）—— */
+  --space-panel:  24px;     /* 面板外间距（桌面端基准） */
+  --space-card:   20px;     /* 卡片内边距（密集处可用 16px） */
+  --space-card-sm:16px;
+
+  /* —— 圆角（ART_GUIDE §2.3 · 四级规范，2026-08-13 巡检补 card 级）—— */
+  --radius-panel:  8px;     /* 顶层大面板：略带硬朗，科幻军事感 */
+  --radius-card:   12px;    /* 卡片 / 列表项：比面板略圆，区分层级（对齐现有 rounded-xl 主导取值） */
+  --radius-btn:    4px;     /* 小按钮 / 标签 */
+  --radius-avatar: 0px;     /* 立绘大框（CharacterPanel/SquadPanel）：直角硬边，暗示收容/系统监视；
+                                对话栏圆形头像缩略图为功能性 UI 元素，豁免此条（见 ART_GUIDE §2.3 注） */
+
+  /* —— 字体 / 字距（ART_GUIDE §2.2）—— */
+  --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-body: -apple-system, 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --tracking-wide: 0.08em;  /* 强调用字间距拉开，营造疏离/系统感 */
+}

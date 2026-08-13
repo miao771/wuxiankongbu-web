@@ -1,0 +1,156 @@
+// 地形 / 陷阱：六边形战术战棋的环境反杀要素
+import type { HazardKind } from '../game/types'
+
+export interface HazardDef {
+  kind: HazardKind
+  name: string
+  power: number // 伤害 / 减益强度
+  desc: string
+  // 触发时机：unitEnter（单位移动进入时）| onAttack（被攻击命中相邻时，用于爆炸桶）
+  trigger: 'enter' | 'adjacentHit'
+  consume?: boolean // 触发后是否消失（爆炸桶）
+}
+
+export const HAZARDS: Record<HazardKind, HazardDef> = {
+  fire: {
+    kind: 'fire',
+    name: '火场',
+    power: 8,
+    desc: '踏入火焰的单位每回合受到灼烧。',
+    trigger: 'enter'
+  },
+  barrel: {
+    kind: 'barrel',
+    name: '爆炸桶',
+    power: 26,
+    desc: '被攻击或邻近爆炸时引爆，重创周围一圈。',
+    trigger: 'adjacentHit',
+    consume: true
+  },
+  acid: {
+    kind: 'acid',
+    name: '酸液池',
+    power: 10,
+    desc: '酸液侵蚀护甲，进入者受伤且防御下降。',
+    trigger: 'enter'
+  },
+  cover: {
+    kind: 'cover',
+    name: '掩体',
+    power: 0,
+    desc: '提供掩护，处于此格的单位受到伤害降低。',
+    trigger: 'enter'
+  }
+}
+
+// 为某个副本/战斗生成地形布置（offset 列/行坐标，7x6 棋盘）
+// 确定性布局，保证可重复与平衡：中场散布陷阱，玩家半场提供掩体
+export function defaultHazards(): Array<{ col: number; row: number; kind: HazardKind }> {
+  return [
+    { col: 2, row: 1, kind: 'fire' },
+    { col: 5, row: 1, kind: 'barrel' },
+    { col: 3, row: 2, kind: 'acid' },
+    { col: 1, row: 3, kind: 'barrel' },
+    { col: 4, row: 3, kind: 'fire' },
+    { col: 0, row: 4, kind: 'cover' },
+    { col: 5, row: 4, kind: 'cover' },
+    { col: 3, row: 5, kind: 'cover' }
+  ]
+}
+
+// 副本签名地形：让六边形战场呼应各自的空间（"用空间讲述故事"）
+// 仅用既有四种地形，靠布局差异区分：洋馆封锁(火+桶+掩体) / 异形酸巢(酸液隘口) /
+// 侏罗纪开阔(集装箱掩体) / 神鬼(火把+虫瓮+俑像) / 追踪者燃城(满场火) / 星河岩脊 / 魔戒熔岩。
+// 注意避开出生格：玩家(1,5)、队友(0,4)(2,5)(0,5)、敌人(5,0)(3,1)(6,1)(4,0)。
+export type HazardLayout = { col: number; row: number; kind: HazardKind }
+
+export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
+  // 生化危机·洋馆：东侧火线、中央大厅爆炸桶、接待台后掩体、实验室酸溢
+  re: [
+    { col: 5, row: 1, kind: 'fire' },
+    { col: 6, row: 0, kind: 'fire' },
+    { col: 4, row: 1, kind: 'fire' },
+    { col: 3, row: 2, kind: 'barrel' },
+    { col: 4, row: 2, kind: 'barrel' },
+    { col: 1, row: 4, kind: 'cover' },
+    { col: 2, row: 4, kind: 'cover' },
+    { col: 2, row: 1, kind: 'acid' }
+  ],
+  // 咒怨：家具即掩体（切断怨灵视线），仅一盏吊灯可作爆发点——留白即是逃生空间
+  juon: [
+    { col: 2, row: 2, kind: 'cover' },
+    { col: 3, row: 3, kind: 'cover' },
+    { col: 4, row: 1, kind: 'cover' },
+    { col: 1, row: 3, kind: 'cover' },
+    { col: 5, row: 1, kind: 'barrel' }
+  ],
+  // 死神来了：无战斗；仅作 ambush 兜底——空旷庭院，几乎无陷阱
+  death: [
+    { col: 1, row: 4, kind: 'cover' },
+    { col: 4, row: 1, kind: 'cover' }
+  ],
+  // 异形·巢穴：顶滴酸液 + Explosive 卵囊 + 通风管掩体（垂直酸巢）
+  alien: [
+    { col: 2, row: 1, kind: 'acid' },
+    { col: 4, row: 1, kind: 'acid' },
+    { col: 3, row: 2, kind: 'acid' },
+    { col: 6, row: 0, kind: 'barrel' },
+    { col: 5, row: 1, kind: 'barrel' },
+    { col: 0, row: 4, kind: 'cover' }
+  ],
+  // 侏罗纪：开阔地与集装箱掩体、燃料罐，留出包抄通道
+  jurassic: [
+    { col: 1, row: 4, kind: 'cover' },
+    { col: 2, row: 4, kind: 'cover' },
+    { col: 4, row: 2, kind: 'cover' },
+    { col: 5, row: 4, kind: 'cover' },
+    { col: 2, row: 1, kind: 'barrel' },
+    { col: 4, row: 1, kind: 'barrel' }
+  ],
+  // 神鬼传奇：火把(火) + 圣甲虫瓮(爆炸桶) + 俑像(掩体)
+  mummy: [
+    { col: 2, row: 1, kind: 'fire' },
+    { col: 4, row: 1, kind: 'fire' },
+    { col: 2, row: 2, kind: 'cover' },
+    { col: 4, row: 2, kind: 'cover' },
+    { col: 5, row: 1, kind: 'barrel' },
+    { col: 1, row: 3, kind: 'barrel' }
+  ],
+  // 生化危机2·追踪者：满场燃烧瓦砾 + 废弃车辆掩体
+  re2: [
+    { col: 2, row: 1, kind: 'fire' },
+    { col: 4, row: 1, kind: 'fire' },
+    { col: 5, row: 1, kind: 'fire' },
+    { col: 3, row: 2, kind: 'fire' },
+    { col: 1, row: 3, kind: 'barrel' },
+    { col: 3, row: 3, kind: 'barrel' },
+    { col: 0, row: 4, kind: 'cover' },
+    { col: 5, row: 4, kind: 'cover' }
+  ],
+  // 异形2·女王：卵场(酸液) + 树脂爆囊(爆炸桶) + 通风管掩体
+  alien2: [
+    { col: 2, row: 2, kind: 'acid' },
+    { col: 3, row: 2, kind: 'acid' },
+    { col: 4, row: 2, kind: 'acid' },
+    { col: 5, row: 1, kind: 'barrel' },
+    { col: 1, row: 3, kind: 'barrel' },
+    { col: 0, row: 4, kind: 'cover' }
+  ],
+  // 星河战队·虫潮：岩脊掩体(交叉火力) + 爆虫罐（团战若走标准棋盘亦适用）
+  starship: [
+    { col: 2, row: 0, kind: 'cover' },
+    { col: 2, row: 1, kind: 'cover' },
+    { col: 1, row: 4, kind: 'cover' },
+    { col: 5, row: 1, kind: 'barrel' },
+    { col: 1, row: 3, kind: 'barrel' }
+  ],
+  // 魔戒·末日火山：熔岩(火)主导 + 窄崖岩掩体 + 滚石(爆炸桶)
+  lotr: [
+    { col: 2, row: 2, kind: 'fire' },
+    { col: 4, row: 2, kind: 'fire' },
+    { col: 5, row: 1, kind: 'fire' },
+    { col: 3, row: 2, kind: 'fire' },
+    { col: 1, row: 4, kind: 'cover' },
+    { col: 3, row: 3, kind: 'barrel' }
+  ]
+}

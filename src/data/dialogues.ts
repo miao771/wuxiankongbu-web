@@ -1,0 +1,441 @@
+// 对话样例：主神播报 / 队友闲聊，用于演示 DialogueBox 立绘+打字机演出
+import type { DialogueLine } from '../game/types'
+import { CHU_CLUE_FLAGS, type ChuStanceFlag } from './story'
+
+export const LORD_GOD_BROADCAST: DialogueLine[] = [
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '欢迎回到主神空间，轮回者。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '下一次投放将在休整后开始。请在兑换中心强化，或于训练区锤炼肉体。', side: 'center' },
+  { speaker: '主神', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '提示：基因锁无法被“兑换”，只能在绝境中自行突破。', side: 'center' }
+]
+
+export const CHU_TALK: DialogueLine[] = [
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'calm', text: '根据诅咒之家的结构数据，最优路径是先取支线再直面伽椰子。', side: 'right' },
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'calm', text: '你的情绪会拖累判断。建议在绝境中，把恐惧转化为计算。', side: 'right' },
+  // —— C1 楚轩伏笔线（双关，既可解为冷血、也可解为非人；flag 接线见 NEEDS_PLOT 派单）——
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'neutral', text: '我房间的桌上有一份队伍死亡概率表。我的那一行，存活率是 0.00%。', side: 'right' },
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'calm', text: '（你盯着那行 0.00%。他平静地补充：）不是算错了。是样本里，从来没有过"我"这一项。', side: 'right' },
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'calm', text: '你问为什么是我来当这个"智将"。答案很简单：因为我不会犹豫。这对队伍最划算。', side: 'right' },
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'neutral', text: '（他从不睡觉。你某次夜里推门，看见他正对着那张表，像在等一个永远不会来的数字。）', side: 'right' }
+]
+
+export const ZHAO_TALK: DialogueLine[] = [
+  { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'neutral', text: '别挡在我前面。近身的事，交给我。', side: 'right' },
+  { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'combat', text: '若我失控——你知道该怎么做。', side: 'right' },
+  { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'neutral', text: '在诅咒之家那趟，你替我挡过一次。我没忘——虽然我不常说。', side: 'right' },
+  { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'combat', text: '下个副本如果是城市，记得别信镜子。镜子里映出来的，未必是"你"。', side: 'right' },
+  { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'neutral', text: '家族的宿命压了我很久。现在我选为谁而战——为你，也为了不变成他们口里的"怪物"。', side: 'right' }
+]
+
+export const ZHANG_TALK: DialogueLine[] = [
+  { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '我会守住你的后背。相信我一次。', side: 'right' },
+  { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '在货舱里，是那根尾刺教会我——弓要比它快。现在我替你盯着黑暗里的动静。', side: 'right' },
+  { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'calm', text: '殖民星那回，你说把先锋交给我。我接住了。下次还交给我，行吗？', side: 'right' },
+  { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '我怕血。可只要你们在我身后，我就没空怕了。', side: 'right' }
+]
+
+export const LINGDIAN_TALK: DialogueLine[] = [
+  { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'calm', text: '第一次进主神空间的人，十个里死九个。你活下来了——所以我跟你走。', side: 'right' },
+  { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'calm', text: '我只开一枪。你负责把它们逼进我的准星。', side: 'right' },
+  { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'calm', text: '浣熊市那场火，我隔着瞄准镜看见你扑过去救人。那时候我就知道，你不是会丢下队友的人。', side: 'right' },
+  { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'neutral', text: '楚轩那套概率表我看了。他说胜率够用——我信他的算，但更信你站的位置。', side: 'right' },
+  { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'calm', text: '下一枪，我会打在你指的地方。别指错。', side: 'right' }
+]
+
+export const ZHANLAN_TALK: DialogueLine[] = [
+  { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '别把我当拖累。我看得见你看不见的东西——那些还没发生的死法。', side: 'right' },
+  { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '在浣熊市，我听见过主神的声音。它不像在说话，更像在……记账。', side: 'right' },
+  { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '咒怨那间屋子之后，我总能"扫"到一点怨气残留。它在你梦里，对吧？我帮你压着。', side: 'right' },
+  { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '楚轩房间我没敢多扫。他的"信息场"太干净了，干净得像……没有人在里面住过。', side: 'right' },
+  { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'calm', text: '你每次从副本回来，我都先"看"你还在不在。在，我就安心去煮面了。', side: 'right' }
+]
+
+/** 队友 id → 专属闲聊台词；无条目者回退到人设描述 */
+export const COMPANION_TALK: Record<string, DialogueLine[]> = {
+  chu: CHU_TALK,
+  zhao: ZHAO_TALK,
+  zhang: ZHANG_TALK,
+  lingdian: LINGDIAN_TALK,
+  zhanlan: ZHANLAN_TALK
+}
+
+// 对手队伍对峙 / 闲聊（酒吧情报所或团战前的跨队交锋，OtherTeamsView 触发）
+export const NIOS_TALK: DialogueLine[] = [
+  { speaker: '尼奥斯', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '中洲队的楚轩……我期待与你正面对弈的那一天。', side: 'right' },
+  { speaker: '尼奥斯', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '团战的胜负不在武力，而在谁先算清对方的心魔。', side: 'right' }
+]
+export const IMHOTEP_TALK: DialogueLine[] = [
+  { speaker: '伊莫顿', portrait: '/assets/bg/lordgod.png', emotion: 'angry', text: '亡灵的诅咒能撕开血肉，却撕不开命运。', side: 'right' },
+  { speaker: '伊莫顿', portrait: '/assets/bg/lordgod.png', emotion: 'angry', text: '下一座副本，小心会动的土地。', side: 'right' }
+]
+export const SONGTIAN_TALK: DialogueLine[] = [
+  { speaker: '宋天', portrait: '/assets/bg/lordgod.png', emotion: 'angry', text: '你们中洲队还太嫩。第五层不是靠拼命，而是靠「理解」。', side: 'right' },
+  { speaker: '宋天', portrait: '/assets/bg/lordgod.png', emotion: 'angry', text: '理解这盒子宇宙的本质——你们连门都还没摸到。', side: 'right' }
+]
+export const LUOYINGLONG_TALK: DialogueLine[] = [
+  { speaker: '罗应龙', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '修真与科技本是一体。蜀山一役，你们会明白什么叫「高维」的碾压。', side: 'right' }
+]
+export const ADAM_TALK: DialogueLine[] = [
+  { speaker: '亚当', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '队伍只是通往终局的筹码。你的楚轩，迟早会明白这一点。', side: 'right' }
+]
+// 队伍 → 代表对峙台词（OtherTeamsView 触发）
+export const TEAM_TALK: Record<string, DialogueLine[]> = {
+  nanyanzhou: [...NIOS_TALK, ...IMHOTEP_TALK],
+  tianshen: [...SONGTIAN_TALK, ...LUOYINGLONG_TALK, ...ADAM_TALK]
+}
+
+// 蜀山团战末节点 · 天神队再遇对峙（P-17）。你曾在末日裂隙亲手打散过他们，此处被「重新落下」，档案完好。
+// 立绘暂借 lordgod（team 专属立绘 A-06 尚未产出）；口吻承接 lotr 对峙但更进一步：从「差距」转为「你究竟在和谁打」。
+// 单源放此处，由 scenarios.ts 的 shushan.teamwar 引用（避免台词散落两处）。
+export const TIANSHEN_REUNION_TALK: DialogueLine[] = [
+  { speaker: '宋天', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '末日裂隙那次，你打散的是我们那「一次」。落子的人手上，还有很多次。', side: 'right' },
+  { speaker: '罗应龙', portrait: '/assets/bg/lordgod.png', emotion: 'angry', text: '修真与科技本是一体。你以为赢了蜀山，就摸到了高维？这盘棋，你连边都还没站上去。', side: 'right' },
+  { speaker: '亚当', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '（低声）你的楚轩，迟早会明白——他也是被「落下」的那一枚。不过在那之前，先过我们这关。', side: 'right' },
+  { speaker: '你', portrait: '/assets/avatars/player_combat.png', emotion: 'combat', text: '（不是和一支队伍打。是和那只在盘外落子的手打——而你们，是它随手摆回的棋子。）', side: 'left' }
+]
+
+// ============================================================================
+// P-10 R1 · 楚轩房间的一次性抉择（早鸟落点）
+// 解锁与置位规则一律读 story.ts 的 CHU_RESOLUTION_POINTS['R1'] / CHU_STANCE_RULES，
+// 本表只提供台词与选项文本，不复述判定条件、不另起 flag 字面量。
+// 台词纪律：他既不否认也不辩解，用期望收益的口吻回答；零情绪是性格，不是证据。
+// ============================================================================
+
+export interface StanceChoice {
+  label: string
+  /** 置位的表态；null = 什么都不做（合法选项，不置任何 flag，且不写惩罚性文案） */
+  stance: ChuStanceFlag | null
+  reply: DialogueLine[]
+}
+
+export const CHU_R1_ROOM_INTRO: DialogueLine[] = [
+  {
+    speaker: '楚轩',
+    portrait: '/assets/avatars/chu.png',
+    emotion: 'neutral',
+    text: '（你推门时他没有回头。那张概率表压在灯下，边角已经卷了。）你要问的东西，我推演过三十七种问法。挑最短的那种。',
+    side: 'right'
+  },
+  {
+    speaker: '楚轩',
+    portrait: '/assets/avatars/chu.png',
+    emotion: 'calm',
+    text: '（你是带着一块拼不进去的碎片来的——它不属于任何一个活人的档案。）',
+    side: 'right'
+  },
+  {
+    speaker: '楚轩',
+    portrait: '/assets/avatars/chu.png',
+    emotion: 'calm',
+    text: '我不否认，也不解释。否认要花时间，解释会让你更慢。你能做的处理有四种，我按期望收益排过序——排序是我的，选是你的。',
+    side: 'right'
+  }
+]
+
+export const CHU_R1_ROOM_CHOICES: StanceChoice[] = [
+  {
+    label: '「表上那一行，到底是什么。」——当面问清楚',
+    stance: CHU_CLUE_FLAGS.confronted,
+    reply: [
+      {
+        speaker: '楚轩',
+        portrait: '/assets/avatars/chu.png',
+        emotion: 'neutral',
+        text: '零。不是算错，是那一栏本来就没有可填的东西。',
+        side: 'right'
+      },
+      {
+        speaker: '楚轩',
+        portrait: '/assets/avatars/chu.png',
+        emotion: 'calm',
+        text: '（他把表推到你面前，像在交接一件公物。）你要的确认，拿走。队伍剩下的路，不因为这张纸变短。',
+        side: 'right'
+      }
+    ]
+  },
+  {
+    label: '什么都不问，伸手把卷起的边角按平',
+    stance: CHU_CLUE_FLAGS.shielded,
+    reply: [
+      {
+        speaker: '楚轩',
+        portrait: '/assets/avatars/chu.png',
+        emotion: 'calm',
+        text: '（他看着你的手，没有拦。）这是低效的处理方式。信息被你压住，等于没有被使用。',
+        side: 'right'
+      },
+      {
+        speaker: '楚轩',
+        portrait: '/assets/avatars/chu.png',
+        emotion: 'neutral',
+        text: '……不过它把变量留在了队伍内部。从收益上说，可以接受。',
+        side: 'right'
+      }
+    ]
+  },
+  {
+    label: '把这件事报给主神',
+    stance: CHU_CLUE_FLAGS.reported,
+    reply: [
+      {
+        speaker: '楚轩',
+        portrait: '/assets/avatars/chu.png',
+        emotion: 'neutral',
+        text: '合理。上报能换信息，信息能换命——同样的位置，我也会这么做。',
+        side: 'right'
+      },
+      {
+        speaker: '楚轩',
+        portrait: '/assets/avatars/chu.png',
+        emotion: 'calm',
+        text: '（他说完就转回桌前。门在你身后合拢时，那张表还摊着，没有收起来。）',
+        side: 'right'
+      }
+    ]
+  },
+  {
+    label: '退出房间',
+    stance: null,
+    reply: [
+      {
+        speaker: '楚轩',
+        portrait: '/assets/avatars/chu.png',
+        emotion: 'calm',
+        text: '（他没有叫住你。你带上门，灯还亮着。）',
+        side: 'right'
+      }
+    ]
+  }
+]
+
+// ============================================================================
+// P-10 · 过场氛围：楚轩房间随表态分化的长期可见描述（第三卷开卷之后）
+// key 为已置位的表态 flag；'none' 用于未表态（含「什么都不做」）。
+// ============================================================================
+
+export const CHU_ROOM_AMBIENCE: Record<string, string> = {
+  [CHU_CLUE_FLAGS.shielded]:
+    '桌上的概率表比上次多了一行。新的那一行还是零，墨色更淡——像写的人也不确定要不要留下它。',
+  [CHU_CLUE_FLAGS.confronted]:
+    '概率表被撕去了一半，剩下的半张仍摊在灯下。缺口很整齐，是一次撕成的。',
+  [CHU_CLUE_FLAGS.reported]:
+    '门上多了一枚主神的标记，门只开到一半。里面的灯亮着，桌前的人没有回头。',
+  none: '房间和上次一模一样。表在原处，灯没关——像是在等你想好了再来。'
+}
+
+// 酒吧席位：恶魔队被封存后补上来的「无归属幻影」，其说辞与玩家自己的战斗记录重合
+export const UNBOUND_PHANTOM_TALK: DialogueLine[] = [
+  {
+    speaker: '无归属的幻影',
+    portrait: '/assets/bg/lordgod.png',
+    emotion: 'calm',
+    text: '那个位置空了。规矩是空了就补——我坐在这儿，说明我已经被补上来了。',
+    side: 'right'
+  },
+  {
+    speaker: '无归属的幻影',
+    portrait: '/assets/bg/lordgod.png',
+    emotion: 'neutral',
+    text: '我只卖一条情报：上一场你在第三段退了半步，右边那个没跟上。你记得的。',
+    side: 'right'
+  },
+  {
+    speaker: '无归属的幻影',
+    portrait: '/assets/bg/lordgod.png',
+    emotion: 'calm',
+    text: '（你确实记得。那半步你没有对任何人讲过。）',
+    side: 'right'
+  },
+  {
+    speaker: '无归属的幻影',
+    portrait: '/assets/bg/lordgod.png',
+    emotion: 'calm',
+    text: '价钱照旧。你买的不是我的记忆——是你自己的。',
+    side: 'right'
+  }
+]
+
+// ============================================================================
+// P-10 · 第三卷队友闲聊语气基线：由「并肩」转为「交代」
+// 托付东西、把话说完，不是悲壮宣言，是收尾的人在收尾。
+// 承载位与 COMPANION_TALK 相同（队友房间），由引擎按卷次择表。
+// ============================================================================
+
+export const CHU_TALK_ACT3: DialogueLine[] = [
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'calm', text: '（他把折好的表放进你手里。）留着。里面有一行你以后用得上——不是我的那一行。', side: 'right' },
+  { speaker: '楚轩', portrait: '/assets/avatars/chu.png', emotion: 'neutral', text: '若最后只能回来一个人，让它是你。这不是偏袒，是剩余价值的最优解。', side: 'right' }
+]
+export const ZHAO_TALK_ACT3: DialogueLine[] = [
+  { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'neutral', text: '我家那套刀法，我教过你三成。剩下七成来不及了——照着前三成打，也够你活。', side: 'right' },
+  { speaker: '赵樱空', portrait: '/assets/avatars/zhao.png', emotion: 'combat', text: '这次别替我挡。你替我挡过一次，我记了很久，该轮到我了。', side: 'right' }
+]
+export const ZHANG_TALK_ACT3: DialogueLine[] = [
+  { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'neutral', text: '（他把弓弦重缠了一遍，比平时紧。）我不会讲场面话。箭袋里第三支给你，那支我校过风。', side: 'right' },
+  { speaker: '张恒', portrait: '/assets/avatars/zhang.png', emotion: 'calm', text: '要是下一趟我没跟上来，你别回头找。回头一次，队伍就少两个。', side: 'right' }
+]
+export const LINGDIAN_TALK_ACT3: DialogueLine[] = [
+  { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'calm', text: '（他拆下瞄准镜，放在桌上。）归你了。我的眼睛只剩一发的量，别浪费在我身上。', side: 'right' },
+  { speaker: '零点', portrait: '/assets/avatars/lingdian.png', emotion: 'neutral', text: '最后一枪我会自己挑时机。你只要别站在准星和目标之间。', side: 'right' }
+]
+export const ZHANLAN_TALK_ACT3: DialogueLine[] = [
+  { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'neutral', text: '我把「看」到的都写下来了，压在你床头。有些还没发生——你别先去翻。', side: 'right' },
+  { speaker: '詹岚', portrait: '/assets/avatars/zhanlan.png', emotion: 'calm', text: '面我煮好了，放凉了也吃。回来一次吃一碗，这是我给自己定的规矩。', side: 'right' }
+]
+
+/** 第三卷层的队友闲聊（语气基线：交代）；引擎按卷次在此表与 COMPANION_TALK 之间择一 */
+export const COMPANION_TALK_ACT3: Record<string, DialogueLine[]> = {
+  chu: CHU_TALK_ACT3,
+  zhao: ZHAO_TALK_ACT3,
+  zhang: ZHANG_TALK_ACT3,
+  lingdian: LINGDIAN_TALK_ACT3,
+  zhanlan: ZHANLAN_TALK_ACT3
+}
+
+// ============================================================================
+// P-09 · 基因锁第 4 / 5 层突破时浮现的叙事插话
+// 玩家视角、冷感、不作道德评价；不触碰楚轩身份。
+// 现有 1–3 层的单句 flavor 不变，本表只补最重的两层的 2–4 行插话，
+// 由引擎在突破演出中于 flavor 之后逐行浮现（视觉仪式属工程侧）。
+// ============================================================================
+
+export const GENE_LOCK_BREAK_NARRATION: Record<number, string[]> = {
+  4: [
+    '疼痛没有减少。它只是终于有了归属——是你的疼，不再是发生在你身上的事。',
+    '你听见自己的心跳从很远的地方传回来，中间隔着一层从前不敢碰的东西。你认出了它，也认出了自己。',
+    '心魔还在。它只是不能再冒用你的声音说话了。'
+  ],
+  5: [
+    '恐惧还在原处，一点没少。只是身体已经不听它的了。',
+    '念头刚起，肉体已经在那里——中间那段叫作「犹豫」的东西被省略掉了。',
+    '没有播报，没有嘉奖。你只是被从一张表，挪到了另一张表上。'
+  ]
+}
+
+// ============================================================================
+// P-16 · 重建期（轮回后队伍归零至重建出口）的玩家可见文案
+// 三处承载位的呈现层用字；判定与规则由引擎读 story.ts，本表不复述条件、不写数值。
+// 调性：主神在陈述一个流程，不给同情。
+// ============================================================================
+
+export const REBUILD_NOTICE_COPY = {
+  /** 承载位一：主神空间状态区 */
+  spaceState: {
+    badge: '重建中',
+    line: '主神：「当前编制不完整。已重新开放早期坐标。」',
+    entryHint: '名单上的门，走一站亮一扇。'
+  },
+  /** 承载位二：公告板取代「主神当前指派」的清单卡 */
+  missionBoardCard: {
+    title: '重建清单',
+    subtitle: '主神：「以下坐标均已归档。重走不产生结算。」',
+    tagPending: '未完成',
+    tagRecruited: '已收编',
+    emptyHint: '清单已走完。下一次指派将回到你原本的进度前线。'
+  },
+  /** 承载位三：轮回结算页在轮回动作之后插入的通知（三条须全部覆盖） */
+  settleNotice: [
+    '主神：「本局终止。轮回者身份、既往进度与随身之物，予以保留。」',
+    '主神：「队伍需重建。清单上的坐标你都走过——记录不因你再走一次而改变，故不予结算。」',
+    '主神：「附注：带回来的人取自记录。他们认得那条路，不认得你们一起走过的前几轮。」'
+  ]
+} as const
+
+// ============================================================================
+// P-19 · 心魔系统内容表现（净化支线 + 档位叙事插话 + 战棋失控演出）
+// 文本可先于 X-10 接线落盘：X-10 负责在主神空间接入净化入口、HudBar 已有常驻显示、
+// coreLoop.purifyXinmo 已落地（消耗 1 支线剧情 + 一次直面抉择，见 balance.ts XINMO.purifyBranchCost）。
+// 本表只给演出文本，不定义数值；数值由 balance.ts 的 XINMO 与 coreLoop.xinmoTier 单一控制。
+//
+// 纪律（WORLDBIBLE §2.6 / 红线11）：
+//  - 净化代价必须是"非货币"——消耗支线剧情 + 一次副本内直面抉择（purifyXinmo 已扣支线）；
+//    绝不可写成"花奖励点清零心魔"。
+//  - 三档后果与 coreLoop.xinmoTier 一致：低（<34）暗涌 / 中（34–67）低语分支 / 高（≥68）专属结局风险。
+//  - 战棋失控演出与基因锁第三层 layer3Fueled() 门槛联动：第三层须心魔已点燃
+//    （xinmo >= XINMO.lowMax）方能觉醒，故 XINMO_COMBAT_BREAK 不孤立成段，仅在该联动成立时浮现。
+// ============================================================================
+
+/** 净化支线「心魔的低语」的抉择项；reply 为选后演出，purifies 标记该路径对应 purifyXinmo 的支线扣减 */
+export interface XinmoWhisperChoice {
+  label: string
+  purifies: boolean
+  reply: DialogueLine[]
+}
+
+/** 净化支线「心魔的低语」：多段开场 + 多段抉择；含可错过 beat（见 XINMO_WHISPER_MISSABLE）。
+ *  portrait 复用中立占位 /assets/bg/lordgod.png（心魔无专属立绘，美术需求见 NEEDS_ART 派单说明）。 */
+export const XINMO_WHISPER = {
+  intro: [
+    { speaker: '心魔', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '你听见自己的声音从镜子里传出来——不是回声，是另一个你，在替你把没说出口的话说完。', side: 'left' },
+    { speaker: '心魔', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '（它坐在你常坐的位置上，翻着你没写完的遗书，整理着你不敢看的阵亡名单。）', side: 'left' },
+    { speaker: '心魔', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '「别急着赶我。」它说，「陪你走过每一场副本的是我。你要先看清我，才摁得回我。」', side: 'left' }
+  ] as DialogueLine[],
+  choices: [
+    {
+      label: '「你不是我。报出我的名字，证明你认得边界。」——正面质问',
+      purifies: true,
+      reply: [
+        { speaker: '你', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '你盯着镜中那张和自己一模一样的脸，一字一顿念出自己的名字。名字落地的瞬间，它眯了下眼，像被人按了暂停。', side: 'right' },
+        { speaker: '心魔', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '「……你叫我了。」它后退半步，「认得名字，就认得边界。边界立住，我就只是个客人——不是主人。」', side: 'left' },
+        { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（代价：你以一次直面抉择，换它退回暗处。这不是打赢，是划定了谁主谁客。净化由净化入口结算，消耗 1 支线剧情，不以奖励点计价。）', side: 'center' }
+      ]
+    },
+    {
+      label: '「说下去。我想听你到底替我想过什么。」——倾听',
+      purifies: false,
+      reply: [
+        { speaker: '心魔', portrait: '/assets/bg/lordgod.png', emotion: 'calm', text: '它笑了，把你没对赵樱空说的那句「别替我挡」、没对零点说的「你那枪我接不住」，原样复述。', side: 'left' },
+        { speaker: '你', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '你听得脊背发凉——这些你都没说过，它却知道。因为它就蹲在你说的每个字背后。', side: 'right' }
+      ]
+    },
+    {
+      label: '「闭嘴。我不需要第二个人替我做决定。」——压制',
+      purifies: false,
+      reply: [
+        { speaker: '你', portrait: '/assets/bg/lordgod.png', emotion: 'combat', text: '你一拳砸在镜面上。裂纹从落点炸开，它的脸碎成一片片，却没有消失，只是不说话了。', side: 'right' },
+        { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（你喘着气。你知道它没走，只是被你摁进了更深的地方——摁得越狠，回潮越凶。选这条，净化支线本次错过，它转为常驻背景噪声。）', side: 'center' }
+      ]
+    }
+  ] as XinmoWhisperChoice[]
+}
+
+/** 可错过 beat：仅在「未净化」且心魔已点燃（高基因锁 / 恶魔血统）时常驻浮现 */
+export const XINMO_WHISPER_MISSABLE: DialogueLine[] = [
+  { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（你某次醒来，枕边多了一行字——是你的笔迹，却不是你写的：「他们都会死。只有我陪你到最后。」）', side: 'center' },
+  { speaker: '旁白', portrait: '/assets/bg/lordgod.png', emotion: 'neutral', text: '（这是心魔的低语留下的痕迹。净化支线一旦错过，它便成了常驻的背景噪声，在你每次独处时低响。）', side: 'center' }
+]
+
+/** 中档（≈34–67）叙事插话：心魔的低语分支文本，偶发、可错过 */
+export const XINMO_TIER_MID: string[] = [
+  '主神空间的灯偶尔在你经过时暗一瞬，像有人替你记下了什么不该记的东西。',
+  '意志类检定前，你听见自己心跳抢拍——不是害怕，是另一个你在替你演练失败。',
+  '赵樱空、零点闲聊时，你偶尔走神：他们说的话，镜中的「你」早说过了。',
+  '战棋基因锁爆发时，时停的视界边缘开始发灰——你看见的不只是战场，还有「如果输了的自己」。'
+]
+
+/** 高档（≥68）叙事插话：专属结局风险、意志重罚、战棋失控前兆 */
+export const XINMO_TIER_HIGH: string[] = [
+  '主神空间的镜像不再只是映你——它会先于你做出表情，像在预习你下一秒的反应。',
+  '意志检定里，「另一个你」开始替你作答，而它的答案总往最冷的方向偏。',
+  '战棋中你分不清瞄准镜里的是敌人，还是队友的背影；时停视界扭曲成漩涡。',
+  '若再放任，心魔将不再满足于低语——它会替你接管这只手。这就是「心魔吞噬」坏结局的入口：不是你输了，是你早就不在了。'
+]
+
+/**
+ * 战棋失控演出（与基因锁第三层 layer3Fueled() 门槛联动）。
+ * key = 已点燃的基因锁层；仅 ≥3 有失控演出，因为第三层觉醒前提就是心魔已点燃
+ * （geneLock.layer3Fueled：xinmo >= XINMO.lowMax）。心魔未点燃则第三层本就无法觉醒，
+ * 故本表不孤立成段，仅在该联动成立、且爆发演出之后浮现。
+ */
+export const XINMO_COMBAT_BREAK: Record<number, string[]> = {
+  3: [
+    '第三层点燃的瞬间，心魔与本能交织——你「看见」了战斗的流动，也看见了最省力的杀法。时停视界边缘发灰，你分不清那是预判，还是它替你做的决定。',
+    '若心魔已偏重，爆发的那一下，你的准星会自己偏向最近的活物——包括队友。这是失控，不是增益。'
+  ],
+  4: [
+    '第四层让自我与本能融合，也让你更难把「我」和「它」分开。高压下，融合的那道缝会漏——你偶尔会以为某个命令是自己的，其实是它递来的。',
+    '失控风险：融合越深，回拨越难；一次误判，可能把队友推进你亲手开的火里。'
+  ],
+  5: [
+    '第五层近乎圣人，也最危险：你几乎能听见盒子外的声音。心魔若在此刻反扑，你会有瞬间分不清「超脱」和「被它带着超脱」。',
+    '这不是更稳，是赌注更大——你站得越高，它离你的手越近。'
+  ]
+}

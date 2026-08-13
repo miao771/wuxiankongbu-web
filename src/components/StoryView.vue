@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { ref, computed, shallowRef } from 'vue'
+import { usePlayerStore } from '../stores/player'
+import { useSquadStore } from '../stores/squad'
+import { StoryRunner } from '../game/narrative'
+import { InkRunner, inkSource } from '../game/inkBridge'
+import DialogueBox from './DialogueBox.vue'
+import type { Outcome, AttrKey } from '../game/types'
+
+const props = defineProps<{ storyId?: string; title?: string }>()
+const emit = defineEmits<{ (e: 'done', outcome?: Outcome): void }>()
+
+const game = usePlayerStore()
+const squad = useSquadStore()
+const id = props.storyId ?? 'start'
+
+// —— 叙事运行时：优先 ink（src/story/*.ink），缺失则回退自研节点图 ——
+const src = inkSource(id)
+const ink = shallowRef<InkRunner | null>(null)
+const inkError = ref('')
+if (src) {
+  try {
+    ink.value = new InkRunner(src, {
+      player: game.player,
+      onAward: (points, branch) => {
+        game.player.rewardPoints += points
+        game.player.branchPoints += branch
+      },
+      onFlag: (name) => {
+        game.player.flags[name] = true
+      },
+      onDamage: (n) => {
+        game.player.hp = Math.max(0, game.player.hp - n)
+      },
+      onAttr: (k, n) => {
+        const key = k as AttrKey
+        if (game.player.attributes[key] !== undefined) game.player.attributes[key] += n
+      },
+      onLog: (t) => game.log.push(t)
+    })
+  } catch (e) {
+    inkError.value = String(e)
+  }
+}
+
+const legacy = ink.value
+  ? null
+  : new StoryRunner(id, { player: game.player, squad: squad.members, flags: game.player.flags })
+
+const tick = ref(0)
+const finished = ref(false)
+
+const lines = computed(() => {
+  tick.value
+  return ink.value ? ink.value.lines : (legacy?.current().lines ?? [])
+})
+const choices = computed(() => {
+  tick.value
+  if (ink.value) return ink.value.choices.map((c) => ({ label: c.label }))
+  return legacy?.availableChoices() ?? []
+})
+const ended = computed(() => {
+  tick.value
+  return ink.value ? ink.value.ended : !!legacy?.ended
+})
+const endingText = computed(() => {
+  tick.value
+  return ink.value ? '' : (legacy?.endingText ?? '')
+})
+
+function onFinished() {
+  finished.value = true
+}
+function choose(i: number) {
+  if (ink.value) ink.value.choose(i)
+  else legacy?.choose(i)
+  finished.value = false
+  tick.value++
+}
+function done() {
+  const outcome = ink.value ? ink.value.outcome : legacy?.ctx.outcome
+  emit('done', outcome === 'survive' ? undefined : outcome)
+}
+</script>
+
+<template>
+  <div class="panel panel-psi mx-auto max-w-3xl overflow-hidden">
+    <p v-if="inkError" class="border-b border-blood/50 px-4 py-2 text-[11px] text-blood">
+      ink 脚本编译失败，已回退：{{ inkError }}
+    </p>
+
+    <DialogueBox :key="tick" :lines="lines" :title="title ?? '支线剧情'" @finished="onFinished" />
+
+    <div v-if="finished && !ended" class="space-y-2 border-t border-rust/70 p-4">
+      <button v-for="(c, i) in choices" :key="i" @click="choose(i)" class="choice">
+        {{ c.label }}
+      </button>
+    </div>
+
+    <div v-if="ended && finished" class="border-t border-rust/70 p-4">
+      <div class="mb-2 flex items-center gap-2">
+        <span class="h-1 w-1 rounded-full bg-psilit shadow-psi"></span>
+        <span class="font-display text-[11px] tracking-[0.3em] text-psilit/70">结 局</span>
+        <span class="rule flex-1"></span>
+      </div>
+      <p
+        v-if="endingText"
+        class="mb-4 whitespace-pre-line border-l-2 border-psi/50 pl-3.5 text-sm leading-loose text-bone/85"
+      >
+        {{ endingText }}
+      </p>
+      <button @click="done" class="btn btn-psi w-full">继续</button>
+    </div>
+  </div>
+</template>
