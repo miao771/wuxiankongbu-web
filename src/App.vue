@@ -12,8 +12,9 @@ import MenuView from './components/MenuView.vue'
 import ResultView from './components/ResultView.vue'
 import EndingOverlay from './components/EndingOverlay.vue'
 import GeneLockFlash from './components/GeneLockFlash.vue'
-import { enableAudio, disableAudio, playBgm, sfx, trackForScenario } from './game/audio'
+import { enableAudio, disableAudio, playBgm, sfx, trackForScenario, setTension } from './game/audio'
 import { useSettingsStore } from './stores/settings'
+import { syncI18nLocale } from './i18n'
 import type { Outcome } from './game/types'
 
 const game = usePlayerStore()
@@ -37,9 +38,18 @@ function onStoryDone(outcome?: Outcome) {
 watch(
   () => settings.audioOn,
   (on) => {
-    if (on) enableAudio()
-    else disableAudio()
+    if (on) {
+      enableAudio()
+      // X-22：开音时按当前危险度初始化动态张力分层（AU-10 setTension）
+      setTension((game.player.danger ?? 0) >= 60 ? 'tense' : 'calm')
+    } else disableAudio()
   }
+)
+
+// i18n 语言随设置仓库联动（单一真相源 = settings.locale）
+watch(
+  () => settings.locale,
+  (l) => syncI18nLocale(l)
 )
 
 function newGame() {
@@ -83,9 +93,23 @@ watch(scene, (s) => {
   }
 })
 
+// X-23 + X-22：危险度压迫演出与动态张力分层（均驱动自同一 danger 信号）
+// danger≥80 → 画面边缘暗红 vignette + 轻微抖动（纯 CSS，见 template/style）；
+// danger≥60 → 叠 AU-10 失谐层（setTension 'tense'），否则回撤 'calm'。
+// 注：combat 轨由上方 scene watch 按 X-05 选 boss/team，此处不调 setTension('combat') 以免覆盖。
+const dangerHigh = computed(() => (game.player.danger ?? 0) >= 80)
+watch(
+  () => game.player.danger,
+  (d) => {
+    if (!settings.audioOn) return
+    setTension(d >= 60 ? 'tense' : 'calm')
+  }
+)
+
 // 启动即进入主菜单（不再自动续档）；继续游戏由玩家在主菜单主动选择
 onMounted(() => {
   settings.init()
+  syncI18nLocale(settings.locale)
   if (settings.audioOn) enableAudio()
   applyMood('menu')
   game.hasSave = game.hasSaveNow()
@@ -219,6 +243,11 @@ onMounted(() => {
     </transition>
 
     <GeneLockFlash />
+
+    <!-- X-23：危险度压迫演出——danger≥80 画面边缘渗暗红 vignette + 轻微抖动（纯 CSS，零新图） -->
+    <transition name="fade">
+      <div v-if="dangerHigh" class="danger-vignette danger-shake" aria-hidden="true"></div>
+    </transition>
   </div>
 </template>
 
@@ -233,5 +262,33 @@ onMounted(() => {
 .toast-leave-to {
   opacity: 0;
   transform: translate(-50%, 14px) scale(0.96);
+}
+
+/* ===== X-23 危险度压迫演出：danger≥80 边缘暗红 vignette + 轻微抖动 ===== */
+.danger-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    transparent 50%,
+    rgba(139, 26, 26, 0.42) 82%,
+    rgba(74, 12, 12, 0.66) 100%
+  );
+  animation: danger-pulse 1.9s ease-in-out infinite;
+}
+.danger-shake {
+  animation: danger-pulse 1.9s ease-in-out infinite, danger-shake 0.55s linear infinite;
+}
+@keyframes danger-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.92; }
+}
+@keyframes danger-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, -1px); }
 }
 </style>
