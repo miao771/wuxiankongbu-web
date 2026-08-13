@@ -118,4 +118,29 @@
   --space-card-m: 14px;      /* 移动端卡片内边距（替代桌面 20px） */
   --fs-base-m: 15px;         /* 移动端正文基准（略大于桌面 14，护眼） */
   --fs-dialogue-m: 17px;     /* 移动端对话字号（手机屏阅读舒适线） */
+
+  /* —— 中性边 / 遮罩层（视觉总监 2026-08-14 巡检 #2 补立）——
+     根因：.vue 大量用 Tailwind 默认 white/black（border-white/10、
+     bg-black/50、ring-white/15、bg-white/10）表达「边 / 分隔 / 遮罩」，
+     游离于 18 色板之外、数值任意、冷暖不一致。本组把「中性边 / 遮罩
+     刻度」立为唯一正典，使边与遮罩也走 token（类比 A-TK-CONV 收色、
+     A-UI-CONS 收圆角）。值按 palette 派生：边用 bone 通道（暖中性，
+     贴合骨白文字）、遮罩用 void 通道（深虚空底，贴合页面主底），比
+     纯白纯黑更 cohesive。工程接线派单见 NEEDS_ART A-NEUTRAL-CONV
+     （纯重构；边由纯白转骨白暖中性、遮罩由纯黑转虚空底，冷暖更统一，
+     非功能视觉变化）。 */
+
+  /* 边 / 分隔（bone 通道派生，暖中性；替代 border-white/*） */
+  --border-faint: rgba(var(--rgb-bone) / 0.08);  /* 替代 border-white/5 · /10（虚线占位框、off 指示点描边） */
+  --border-soft:  rgba(var(--rgb-bone) / 0.15);  /* 替代 border-white/15 · /20（面板内分隔、悬停描边、ring-white） */
+
+  /* 遮罩 / scrim（void 通道派生，深虚空；替代 bg-black/*） */
+  --scrim-dock:    rgba(var(--rgb-void) / 0.50); /* 替代 bg-black/50（单位头像底、内嵌卡底） */
+  --scrim-panel:   rgba(var(--rgb-void) / 0.40); /* 替代 bg-black/25 · /30 · /40（内嵌信息块底） */
+  --scrim:         rgba(var(--rgb-void) / 0.60); /* 替代 bg-black/60（日志框、选中块底） */
+  --scrim-strong:  rgba(var(--rgb-void) / 0.75); /* 替代 bg-black/70 · /75 · /88（全屏遮罩、弹窗底、基因锁 strobe） */
+
+  /* 指示点 off 态（替代 bg-white/10；用 steel 通道保持冷暖一致，
+     on 态为 bg-ember，off 冷 / on 暖 → 语义更清晰） */
+  --indicator-off: rgba(var(--rgb-steel) / 0.55);
 }
