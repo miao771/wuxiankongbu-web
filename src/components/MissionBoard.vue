@@ -4,7 +4,7 @@ import { usePlayerStore } from '../stores/player'
 import { useSquadStore } from '../stores/squad'
 import { rebuildChecklist, rebuildRosterFull } from '../data/story'
 import { findCompanionTemplate } from '../data/companions'
-import { findScenario } from '../data/scenarios'
+import { findScenario, SIDE_SCENARIOS } from '../data/scenarios'
 
 const game = usePlayerStore()
 const squad = useSquadStore()
@@ -26,6 +26,34 @@ const rebuildList = computed(() =>
       got: !st.missing.includes(rid)
     }))
   }))
+)
+
+// X-20：规则系扩展副本入口（P-25/P-26/P-27，硬前置已落 0b993e8）。
+// 不入 MISSION_ORDER、不触发收编链/真相链；仅外挂独立访问入口，复用现有 enterScenario 路由。
+// 危险度按副本地表最高威胁值推算，用于卡片配色与骷髅标记（与 LordGodSpace 口径一致）。
+function sideDangerLabel(t: number) {
+  if (t >= 90) return { text: '极危', cls: 'chip-ember', skulls: 5 }
+  if (t >= 75) return { text: '高危', cls: 'chip-ember', skulls: 4 }
+  if (t >= 55) return { text: '危险', cls: 'chip-gold', skulls: 3 }
+  return { text: '警戒', cls: 'chip', skulls: 2 }
+}
+const sideList = computed(() =>
+  SIDE_SCENARIOS.map((id) => {
+    const s = findScenario(id)
+    if (!s) return null
+    const maxThreat = s.natives.length ? Math.max(...s.natives.map((n) => n.threat)) : 0
+    const dl = sideDangerLabel(maxThreat)
+    return {
+      id: s.id,
+      title: s.title,
+      theme: s.theme,
+      mainTask: s.mainTask,
+      reward: s.reward,
+      dangerText: dl.text,
+      dangerCls: dl.cls,
+      skulls: dl.skulls
+    }
+  }).filter((x): x is NonNullable<typeof x> => x !== null)
 )
 </script>
 
@@ -121,6 +149,42 @@ const rebuildList = computed(() =>
 
     <div v-else class="rounded-xl border border-jade/40 bg-jade/5 p-4 text-sm text-jade">
       所有主神指派副本均已完成。你已遍历轮回投放的每一部恐怖片——余下仅有重温，与无尽的团战。
+    </div>
+
+    <!-- 规则系扩展副本（P-25/P-26/P-27，X-20 入口；不入 MISSION_ORDER、不触发收编链） -->
+    <div v-if="sideList.length" class="mt-4">
+      <div
+        class="mb-2 inline-block rounded-md border border-psi/50 bg-psi/10 px-2 py-0.5 text-[11px] tracking-widest text-psilit"
+      >
+        规则系扩展副本 · 主线之外的手法试炼
+      </div>
+      <div class="grid gap-2 md:grid-cols-2">
+        <div
+          v-for="s in sideList"
+          :key="s.id"
+          class="lift relative overflow-hidden rounded-xl border border-psi/60 p-3"
+          style="background: linear-gradient(180deg, rgba(28, 18, 52, 0.4), rgba(13, 11, 16, 0.6))"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="truncate font-display text-sm font-semibold text-psilit">{{ s.title }}</div>
+              <div class="truncate text-[11px] text-bone/50">{{ s.theme }}</div>
+            </div>
+            <span class="chip shrink-0 !py-0 !text-[10px]" :class="s.dangerCls">{{ s.dangerText }}</span>
+          </div>
+          <div class="mt-1.5 flex items-start gap-2 text-[11px]">
+            <span class="chip chip-psi mt-0.5 shrink-0 !py-0 !text-[10px]">手法</span>
+            <span class="text-bone/75">{{ s.mainTask }}</span>
+          </div>
+          <div class="mt-2 flex items-center gap-3 text-[11px] text-bone/50">
+            <span class="text-emberlit">◆ {{ s.reward.points }}</span> 奖励点
+            <span class="ml-2 text-goldlit">◆ {{ s.reward.branch }}</span> 支线剧情
+          </div>
+          <button @click="game.enterScenario(s.id)" class="btn btn-sm btn-primary mt-2.5 w-full">
+            投放此规则系副本
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- 已通关副本（可重温） -->
