@@ -100,4 +100,22 @@
   --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   --font-body: -apple-system, 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --tracking-wide: 0.08em;  /* 强调用字间距拉开，营造疏离/系统感 */
+
+  /* —— Focus 沉浸模式（ART_GUIDE §3.6）—— */
+  --hud-collapsed-h: 44px;   /* 沉浸态 HUD 微条高度（只露 HP·基因锁·货币） */
+  --hud-auto-hide-ms: 3000;  /* 无操作自动淡出延迟 */
+  --hud-fade-ms: 250;        /* 微条淡入淡出时长 */
+  --drawer-w: 320px;         /* 详情抽屉宽（六维 / 危险 / 心魔 收起态入口） */
+
+  /* —— 响应式 / 移动端（ART_GUIDE §3.7）——
+     注：CSS @media 条件无法消费 var()，断点数值在 tokens.css 立为「唯一正典数值」，
+     工程部在 @media 中须用字面量且与之相等（640px / 1024px）。其余 token 可在媒体查询
+     块内直接 var() 消费。 */
+  --bp-sm: 640px;            /* 手机竖屏断点（<640 即移动态） */
+  --bp-md: 1024px;           /* 平板 / 小桌面断点 */
+  --touch-min: 44px;         /* 最小可点目标（WCAG 2.5.5 / iOS HIG） */
+  --space-panel-m: 12px;     /* 移动端面板外间距（替代桌面 24px） */
+  --space-card-m: 14px;      /* 移动端卡片内边距（替代桌面 20px） */
+  --fs-base-m: 15px;         /* 移动端正文基准（略大于桌面 14，护眼） */
+  --fs-dialogue-m: 17px;     /* 移动端对话字号（手机屏阅读舒适线） */
 }
