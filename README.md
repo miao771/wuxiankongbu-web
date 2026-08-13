@@ -35,61 +35,17 @@
 - **忠实原著系统**：双货币、基因锁 1→5 层、队友阵亡永久失去、轮回重置、团战（恶魔队 / 复制体）。
 - **统一大棋盘**：剧情 / 战棋 / 对话渲染进同一常驻舞台（HUD + 行动日志不灭），中央视图交叉淡入，告别硬切屏。
 
-## 美术与场景展示
+## 游戏界面一览
 
-> 以下为游戏内真实美术资产：副本场景背景、角色立绘、原生 NPC / 敌人原画、战棋地形要素。
+> 以下均为游戏内真实界面截图（主菜单 → 主神邀请 → 主神空间 → 游戏内 HUD），由浏览器 headless 实跑抓取，非美术原画。
 
-### 副本场景一览
-
-| 主神空间 | 生化危机 · 洋馆 |
+| 主菜单 | 主神邀请 |
 | --- | --- |
-| ![主神空间](public/assets/bg/lordgod.png) | ![生化危机](public/assets/bg/re_mansion.png) |
+| ![主菜单](screenshots/menu.png) | ![主神邀请](screenshots/prologue.png) |
 
-| 咒怨 · 鬼宅 | 死神来了 |
+| 主神空间 | 游戏内 HUD（六维属性 / 基因锁 / 危险度 / 心魔 / 奖励点） |
 | --- | --- |
-| ![咒怨](public/assets/bg/juon.png) | ![死神](public/assets/bg/death.png) |
-
-| 异形 · 巢穴 | 木乃伊 · 古墓 |
-| --- | --- |
-| ![异形](public/assets/bg/alien_nest.png) | ![木乃伊](public/assets/bg/mummy.png) |
-
-| 侏罗纪 · 孤岛 | 星舰 / 虫族 · 团战 |
-| --- | --- |
-| ![侏罗纪](public/assets/bg/jurassic.png) | ![星舰](public/assets/bg/starship_bug.png) |
-
-| 魔戒 · 末日 | 终章 · 盒子套盒子 |
-| --- | --- |
-| ![魔戒](public/assets/bg/lotr_doom.png) | ![终章](public/assets/bg/final_bg.png) |
-
-### 角色与队友
-
-<p align="center">
-  <img src="public/assets/avatars/player.png" width="120" alt="郑吒"/>&nbsp;
-  <img src="public/assets/avatars/chu.png" width="120" alt="楚轩"/>&nbsp;
-  <img src="public/assets/avatars/zhang.png" width="120" alt="张恒"/>&nbsp;
-  <img src="public/assets/avatars/zhanlan.png" width="120" alt="詹岚"/>&nbsp;
-  <img src="public/assets/avatars/zhao.png" width="120" alt="赵樱空"/>
-</p>
-
-### 敌人与原生 NPC
-
-<p align="center">
-  <img src="public/assets/npcs/tyrant.png" width="110" alt="暴君"/>&nbsp;
-  <img src="public/assets/npcs/kayako.png" width="110" alt="伽椰子"/>&nbsp;
-  <img src="public/assets/npcs/zombie.png" width="110" alt="丧尸"/>&nbsp;
-  <img src="public/assets/npcs/raptor.png" width="110" alt="迅猛龙"/>&nbsp;
-  <img src="public/assets/npcs/demon_unit.png" width="110" alt="恶魔队"/>&nbsp;
-  <img src="public/assets/npcs/nemesis.png" width="110" alt="复仇女神"/>
-</p>
-
-### 战棋地形要素
-
-<p align="center">
-  <img src="public/assets/hazards/fire.png" width="64" alt="火焰"/>&nbsp;
-  <img src="public/assets/hazards/acid.png" width="64" alt="酸液"/>&nbsp;
-  <img src="public/assets/hazards/barrel.png" width="64" alt="油桶"/>&nbsp;
-  <img src="public/assets/hazards/cover.png" width="64" alt="掩体"/>
-</p>
+| ![主神空间](screenshots/lordgod.png) | ![游戏内 HUD](screenshots/ingame.png) |
 
 ## 内容规模
 
@@ -114,7 +70,7 @@ npm run preview    # 本地预览构建产物
 
 ## 部署
 
-- **GitHub Pages（自动）**：push 到 `master` 即触发 `.github/workflows/deploy.yml`，构建后发布到 `gh-pages` 分支。
+- **GitHub Pages（自动）**：push 到 `main` 即触发 `.github/workflows/deploy.yml`，构建后发布到 `gh-pages` 分支。
 - **AgentOS / CloudStudio 静态托管**：见 `PUBLISH_LOG.md` 与 `STUDIO_OPS.md`。
 - **一键发布脚本**：`pwsh scripts/publish.ps1`（需已配置 git remote 与 GitHub token）。
 
