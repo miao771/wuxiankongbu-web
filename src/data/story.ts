@@ -61,8 +61,11 @@ export const ACTS: ActDef[] = [
     index: 3,
     title: '第三卷 · 终局篇',
     subtitle: '打赢自己',
-    missions: ['transformers', 'dbz', 'terminator', 'nightmare', 'shushan', 'final'],
-    planned: true,
+    // 仅列「真实可通关」的 4 站，与 ACT3_MIN_PATH / MISSION_ORDER 第 11–14 位一致。
+    // terminator / nightmare 已吸收进 transformers / dbz（见 ACT3_OPTIONAL），不进 MISSION_ORDER、
+    // 不可被 completedScenarios 收录，故不列入本完成闸门——否则 actByClears 的 act3 判定永远不可达。
+    missions: ['transformers', 'dbz', 'shushan', 'final'],
+    planned: false, // 第三卷数据已随 P-17/P-18 实装（MISSION_ORDER 第 11–14 位），不再是规划位
     teamBattle: 'demon',
     purpose: '恶魔队是中洲队的镜像：赢它不是杀死它，而是承认「那也是你」。真相链在此收束。',
     openingHook: '主神第一次不给主线目标，只说「去见一见你们自己」。',
