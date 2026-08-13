@@ -166,6 +166,16 @@ let fileAudio: HTMLAudioElement | null = null
 /** 程序化音轨是否真的在发声（区别于 currentTrack «记忆的音轨»）。修复「关音效再开音效不出声」。 */
 let playing = false
 
+// —— 动态张力分层（AU-10 · 沉浸感增强包 v1 · 动态张力）——
+// 三层：calm（平静，默认） → tense（danger≥60，叠失谐层） → combat（切到 combat 轨）。
+// 复用现有 9 Track，不新增 Track 文件；失谐层是叠在当前播放轨 root 之上的「不安层」，跟随切轨重铺。
+export type TensionLayer = 'calm' | 'tense' | 'combat'
+let tensionLayer: TensionLayer = 'calm'
+let tensionBaseTrack: Track | null = null // 进入 combat 前的平静轨，calm 时回退用
+let tensionOscs: OscillatorNode[] = []
+let tensionGain: GainNode | null = null
+let tensionFilter: BiquadFilterNode | null = null
+
 // 切轨淡入淡出（防爆音）
 const PAD_FADE_IN = 1.2
 const PAD_FADE_OUT = 0.45
@@ -263,6 +273,7 @@ function stopProcedural(fade = true) {
   if (stingerTimer) clearInterval(stingerTimer)
   arpTimer = null
   stingerTimer = null
+  stopTensionLayer()
   const oscs: OscillatorNode[] = []
   if (padOsc) oscs.push(padOsc)
   if (padOsc2) oscs.push(padOsc2)
@@ -368,6 +379,8 @@ function startProcedural(track: Track) {
       }
     }
   }, sEvery)
+  // AU-10：若处于「紧张」层，切换后的新轨 root 上重铺失谐层（跟随切轨）
+  if (tensionLayer === 'tense') startTensionLayer()
 }
 
 function startFileBgm(track: Track) {
@@ -381,6 +394,118 @@ function startFileBgm(track: Track) {
     /* 自动播放可能被浏览器拦截，用户交互后恢复 */
   })
   playing = true
+}
+
+// —— AU-10 动态张力分层：setTension 公共 API（接线属工程 X-22，本角色只定义机制与听感）——
+// tense：在当前播放轨 root 上叠失谐层（danger≥60 触发）；combat：切到 combat 轨；calm：撤层并回退。
+function startTensionLayer() {
+  if (!ctx || !master || !currentTrack) return
+  stopTensionLayer()
+  const root = TRACK_CFG[currentTrack].root
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 320
+  tensionFilter = filter
+  tensionGain = ctx.createGain()
+  tensionGain.gain.value = 0.0001
+  filter.connect(tensionGain)
+  tensionGain.connect(master)
+  // 失谐层：三全音（增四度，最不安）+ 小二度刺点 + 极轻失谐拍频，全部低于 BGM 垫音峰值、不与揭示 stinger 抢频段
+  const freqs: Array<[number, OscillatorNode['type'], number]> = [
+    [root * Math.pow(2, 6 / 12), 'sawtooth', 0.022], // 三全音
+    [root * Math.pow(2, 6 / 12) + 0.5, 'sawtooth', 0.022], // 失谐拍频（±0.5Hz 缓慢拍频=不安）
+    [root * Math.pow(2, 1 / 12), 'square', 0.012] // 小二度刺点
+  ]
+  const oscs: OscillatorNode[] = []
+  freqs.forEach(([f, type, gain]) => {
+    const o = ctx!.createOscillator()
+    o.type = type
+    o.frequency.value = f
+    const g = ctx!.createGain()
+    g.gain.value = gain
+    o.connect(g)
+    g.connect(filter)
+    o.start()
+    oscs.push(o)
+  })
+  tensionOscs = oscs
+  const t0 = ctx.currentTime
+  tensionGain.gain.linearRampToValueAtTime(0.045, t0 + 0.8)
+}
+
+function stopTensionLayer() {
+  const oscs = tensionOscs.slice()
+  const g = tensionGain
+  const f = tensionFilter
+  tensionOscs = []
+  tensionGain = null
+  tensionFilter = null
+  if (!ctx) return
+  if (g) {
+    const t = ctx.currentTime
+    try {
+      g.gain.cancelScheduledValues(t)
+      g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t)
+      g.gain.linearRampToValueAtTime(0.0001, t + 0.5)
+    } catch {
+      /* noop */
+    }
+  }
+  window.setTimeout(() => {
+    oscs.forEach((o) => {
+      try {
+        o.stop()
+      } catch {
+        /* noop */
+      }
+      try {
+        o.disconnect()
+      } catch {
+        /* noop */
+      }
+    })
+    try {
+      g?.disconnect()
+    } catch {
+      /* noop */
+    }
+    try {
+      f?.disconnect()
+    } catch {
+      /* noop */
+    }
+  }, 620)
+}
+
+/**
+ * 切换动态张力层（供工程按 danger / 副本阶段调用，不破坏现有 9 Track 基线）。
+ * - 'calm'：撤除失谐层；若此前在 combat 则回退到进入前的平静轨。
+ * - 'tense'：在当前播放轨之上叠失谐不安层（danger≥60）。
+ * - 'combat'：切到 combat 轨并撤层（复用现有 Track，不新增文件）。
+ */
+export function setTension(layer: TensionLayer) {
+  if (layer === tensionLayer) return
+  if (layer === 'combat') {
+    if (currentTrack && currentTrack !== 'combat') tensionBaseTrack = currentTrack
+    else if (!tensionBaseTrack) tensionBaseTrack = 'explore'
+    tensionLayer = 'combat'
+    stopTensionLayer()
+    playBgm('combat')
+    return
+  }
+  if (layer === 'tense') {
+    tensionLayer = 'tense'
+    if (currentTrack && playing) startTensionLayer()
+    return
+  }
+  // calm：撤层；若此前在 combat，回退到平静轨
+  tensionLayer = 'calm'
+  stopTensionLayer()
+  if (currentTrack === 'combat') playBgm(tensionBaseTrack ?? 'explore')
+}
+
+export function currentTensionLayer(): TensionLayer {
+  return tensionLayer
 }
 
 export function playBgm(track: Track) {
@@ -530,6 +655,8 @@ export type SfxType =
   | 'second_leap_reveal'
   // 五结局分叉：sfx('ending_fork', n) 的 n=1..5 对齐 MAIN_ENDINGS 序（erased/samsara/lone_survivor/team_ascend/box_breaker），各变体频段均与揭示音物理隔离
   | 'ending_fork'
+  // 投放仪式心跳（AU-10）：低频脉冲渐强 → 闷响收束，~6s，复用原著投放前生理紧张 / 窒息感
+  | 'heartbeat'
 
 /** 一次性单音，自动断连（内部工具）。 */
 function tone(opts: {
@@ -818,6 +945,33 @@ function sfxEndingFork(level: number) {
   }
 }
 
+// 投放仪式心跳（AU-10，WORLDBIBLE §1.9 压力系统 / 原著多写投放前的生理紧张与窒息感）。
+// 听感命题——「你听见自己被推下去之前的心跳」：低频 lub-dub 脉冲随逼近渐强、间隔收紧（心动过速），
+//   尾段闷响收束（呼吸被压住、命运落定前的窒息）。全程克制，不煽情、不惊吓 stinger。
+// 频段：全部落 **24–58Hz 极低频区**（低于 doom 根音 44Hz 与所有揭示 stinger，独占空档），可共存不遮蔽。
+//   总长硬起≈5.5s / 软起≈5.8s，≤6s；尾音闷响收束。
+function sfxHeartbeat(level: number) {
+  const soft = level >= 2
+  const t0 = soft ? 0.3 : 0.0
+  // 5 次心跳：音量随逼近渐强、间隔随逼近收紧（心动过速）
+  const beats: Array<[number, number]> = [
+    [t0 + 0.0, 0.1],
+    [t0 + 1.0, 0.12],
+    [t0 + 1.85, 0.15],
+    [t0 + 2.6, 0.18],
+    [t0 + 3.3, 0.2]
+  ]
+  beats.forEach(([t, v]) => {
+    // lub：低频重击（近次声，被推下去的生理感）
+    tone({ f: 58, to: 40, type: 'sine', dur: 0.26, vol: v, delay: t, glideExp: false })
+    // dub：略低的回弹，构成 lub-dub（心室舒张）
+    tone({ f: 44, to: 32, type: 'sine', dur: 0.32, vol: v * 0.7, delay: t + 0.16, glideExp: false })
+  })
+  // 闷响收束：极低频填充（落定） + 带通噪声沉降（呼吸被压住），心跳止、窒息起
+  tone({ f: 38, to: 22, type: 'sine', dur: 1.5, vol: 0.16, delay: t0 + 3.9, glideExp: false })
+  noiseBurst({ dur: 1.6, vol: 0.05, filter: 'lowpass', f0: 180, f1: 60, attack: 0.9, delay: t0 + 3.9 })
+}
+
 /**
  * 播放音效。
  * @param type 音效类型（原 8 种行为完全不变）
@@ -841,6 +995,8 @@ export function sfx(type: SfxType, level = 1) {
       return sfxSecondLeapReveal(level)
     case 'ending_fork':
       return sfxEndingFork(level)
+    case 'heartbeat':
+      return sfxHeartbeat(level)
     case 'reincarnate':
       return sfxReincarnate()
     case 'ally_down':
@@ -1214,6 +1370,8 @@ export function audioDebugInfo() {
     ambienceSources: ambience?.sources.length ?? 0,
     bgmPadSources: (padOsc ? 1 : 0) + (padOsc2 ? 1 : 0),
     droneSources: droneOscs.length,
+    tensionLayer,
+    tensionSources: tensionOscs.length,
     ctxState: ctx?.state ?? 'none'
   }
 }
