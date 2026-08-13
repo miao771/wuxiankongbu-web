@@ -906,11 +906,19 @@ export function sfx(type: SfxType, level = 1) {
 // 听感**不如**现有的实时程序化音轨（后者有随机琶音/刺音/拍频，不会 4 秒一循环）。
 // 自动接管等于降级。工程侧要启用某项时显式调用 `setBgmSource` / `setSfxSource`，或一次性 `useFileAssets()`。
 export const SOUND_ASSETS = {
-  /** BGM 音轨 → 文件（基线占位，质感低于实时合成，慎用） */
+  /** BGM 音轨 → 文件（基线占位，质感低于实时合成，慎用）。
+   *  2026-08-13 对账补全：9 条 Track 现已全部有 swap-in 落点（lord/explore/combat/team/victory/final 为新增基线）。
+   *  默认仍不自动启用（见上方降级说明）；工程侧要启用某项时显式调用 setBgmSource。 */
   bgm: {
+    lord: '/sounds/lord_bgm_01.wav',
+    explore: '/sounds/explore_bgm_01.wav',
+    combat: '/sounds/combat_bgm_01.wav',
+    team: '/sounds/team_bgm_01.wav',
+    victory: '/sounds/victory_bgm_01.wav',
     boss: '/sounds/boss_bgm_01.wav',
     horror: '/sounds/horror_bgm_01.wav',
-    doom: '/sounds/doom_bgm_01.wav'
+    doom: '/sounds/doom_bgm_01.wav',
+    final: '/sounds/final_bgm_01.wav'
   } as Partial<Record<Track, string>>,
   /** SFX 事件 → 文件（这几项文件版**优于**合成版，建议启用） */
   sfx: {
