@@ -9,6 +9,7 @@ npm-debug.log*
 .cache/
 generated-images/
 vite.config.ts.timestamp-*.mjs
+*.timestamp-*.mjs
 tmp/
 __pycache__/
 
