@@ -47,6 +47,7 @@ export interface ItemDef {
   value?: number // 效果数值（治疗量 / 复活后生命百分比）
   stack?: boolean // 是否可叠加数量
   attr?: AttrKey // 当 effectKind==='attr' 时作用的属性
+  icon?: string // 纳戒物品图标路径（public/assets/items/{id}.png），缺失时自动回退文字布局
 }
 
 // 背包实例（玩家实际持有的物品，带数量与唯一 id）
