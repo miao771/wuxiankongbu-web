@@ -17,7 +17,8 @@
     "inkjs": "^2.4.0",
     "pinia": "^2.1.7",
     "rot-js": "^2.2.1",
-    "vue": "^3.4.21"
+    "vue": "^3.4.21",
+    "vue-i18n": "^9.14.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.4",

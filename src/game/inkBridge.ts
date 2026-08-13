@@ -170,7 +170,13 @@ const INK_SOURCES = import.meta.glob('../story/*.ink', { query: '?raw', import: 
   string
 >
 
-export function inkSource(id: string): string | undefined {
+export function inkSource(id: string, locale: 'zh' | 'en' = 'zh'): string | undefined {
+  // 英文副本优先：<id>.en.ink（结构标签不变，仅文本/显示名已翻译）。
+  // 缺失英文副本时回退中文 <id>.ink —— 半翻译状态永不崩。
+  if (locale === 'en') {
+    const en = Object.entries(INK_SOURCES).find(([path]) => path.endsWith(`/${id}.en.ink`))
+    if (en) return en[1]
+  }
   const hit = Object.entries(INK_SOURCES).find(([path]) => path.endsWith(`/${id}.ink`))
   return hit?.[1]
 }

@@ -2,6 +2,7 @@
 import { ref, computed, shallowRef } from 'vue'
 import { usePlayerStore } from '../stores/player'
 import { useSquadStore } from '../stores/squad'
+import { useSettingsStore } from '../stores/settings'
 import { StoryRunner } from '../game/narrative'
 import { InkRunner, inkSource } from '../game/inkBridge'
 import DialogueBox from './DialogueBox.vue'
@@ -12,10 +13,12 @@ const emit = defineEmits<{ (e: 'done', outcome?: Outcome): void }>()
 
 const game = usePlayerStore()
 const squad = useSquadStore()
+const settings = useSettingsStore()
 const id = props.storyId ?? 'start'
 
 // —— 叙事运行时：优先 ink（src/story/*.ink），缺失则回退自研节点图 ——
-const src = inkSource(id)
+// locale 来自 settings：英文模式自动加载 <id>.en.ink，缺失回退中文（见 inkBridge.inkSource）
+const src = inkSource(id, settings.locale)
 const ink = shallowRef<InkRunner | null>(null)
 const inkError = ref('')
 if (src) {
