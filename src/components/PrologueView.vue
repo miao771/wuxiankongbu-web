@@ -4,6 +4,7 @@ import { usePlayerStore } from '../stores/player'
 import { useSettingsStore } from '../stores/settings'
 import MatrixRain from './MatrixRain.vue'
 import { playPrologueDrone, stopPrologueDrone } from '../game/audio'
+import { PROLOGUE_ARRIVAL } from '../data/dialogues'
 
 const game = usePlayerStore()
 const settings = useSettingsStore()
@@ -20,13 +21,9 @@ const showActions = ref(false) // 问句打完、余韵停留后才浮出抉择�
 
 const AD_TEXT = '想明白生命的意义吗？\n想真正的……活着吗？'
 
-const BROADCAST =
-  '欢迎来到主神空间，轮回者。\n\n' +
-  '你眼前这颗缓缓搏动的光球，掌握着你此后每一次生死。\n\n' +
-  '进入这里，便再无归途——每一次任务都是一场生死博弈，失败即被抹杀，连灵魂也一并抹去。\n\n' +
-  '你的第一个任务已经为你选定：\n《生化危机 1》\n' +
-  '在洋馆的激光通道与尸群之间活下来。你会在这里遇见第一个同伴，也会第一次直视死亡。\n\n' +
-  '唯有活下去，才有资格询问“生命的意义”。'
+// X-27：序章广播改为消费 P-29 已交付的 PROLOGUE_ARRIVAL（冰冷、占有感、非简报），
+// 删除原硬代码「教程式任务简报」。沿用现有 typewrite 通道逐字浮现。
+const BROADCAST = PROLOGUE_ARRIVAL.map((l) => l.text).join('\n\n')
 
 let timer: number | undefined
 function typewrite(target: { value: string }, done: { value: boolean }, full: string, speed: number) {
