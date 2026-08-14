@@ -144,7 +144,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-full max-w-6xl flex-col gap-4 px-4 pb-10 pt-5">
+  <!--
+    全宽布局：此前锁 max-w-6xl(1152px)，在 1440/2560 屏上整个游戏挤成中间一条窄带，
+    战棋和地图这类"要空间"的视图被白白压小。改为吃满视口、按断点放大留白；
+    行长敏感的叙事文本在各自视图内部自锁列宽（ScenarioView / StoryView），
+    因此放开外层不会牺牲可读性。
+  -->
+  <div class="mx-auto flex min-h-full w-full flex-col gap-4 px-3 pb-10 pt-5 sm:px-4 lg:px-6 2xl:px-10">
     <!-- ===== 沉浸态浮动控件（A-15 #1）：品牌头折叠为右上角小音效键，静音切换仍可达 ===== -->
     <div v-if="inGame && focusScene" class="fixed right-3 top-3 z-50 flex gap-2">
       <button
@@ -202,7 +208,7 @@ onMounted(() => {
 
         <!-- 副本内舞台（QA-03）：explore / combat / story 同 canvas，HUD+行动日志常驻，中央视图原地交叉淡入 -->
         <div v-else-if="inScenarioStage" key="stage" class="stage-wrap">
-          <div class="scenario-stage relative min-h-[560px] flex-1 overflow-y-auto">
+          <div class="scenario-stage relative min-h-[560px] flex-1 overflow-y-auto lg:min-h-[660px]">
             <transition name="stage">
               <ScenarioView v-if="scene === 'scenario'" key="explore" />
               <GridCombatView
@@ -315,7 +321,7 @@ onMounted(() => {
   align-self: flex-end;
 }
 @media (min-width: 1024px) {
-  /* 桌面：舞台吃满剩余宽（约 4/5），日志为固定宽右轨 */
+  /* 桌面：舞台吃满剩余宽，日志为固定宽右轨 */
   .stage-wrap {
     flex-direction: row;
     align-items: flex-start;
@@ -323,6 +329,16 @@ onMounted(() => {
   .log-rail {
     width: 300px;
     flex: 0 0 300px;
+  }
+  .log-body {
+    max-height: min(58vh, 620px);
+  }
+}
+@media (min-width: 1536px) {
+  /* 超宽屏：右轨随之加宽，把多出来的横向空间用在信息密度上 */
+  .log-rail {
+    width: 360px;
+    flex: 0 0 360px;
   }
 }
 @media (max-width: 639px) {

@@ -79,6 +79,10 @@ export const usePlayerStore = defineStore('player', {
     worldTeams: [] as TeamLedger[], // 其它真实队伍的"世界账本"（恶魔队走玩家镜像，不在此列）
     exploreUsed: 0, // 本副本已使用的"探查环境"次数（压力系统：有限次数）
     exploreLimit: 3, // 本副本"探查环境"上限（由 Scenario.exploreLimit 初始化）
+    // 本副本已踏足的遭遇 id（按到达顺序）。副本地图（ZoneMap）据此把 encounters 有向图
+    // 渲染为「走过的路 / 当前所在 / 前方未知」，让副本恢复空间感，而不是一条看不见形状的文字流。
+    // 与 exploreUsed 同属副本内运行态，不入存档。
+    visitedEncounters: [] as string[],
     // 已落定、待玩家确认的主线结局（story.ts MAIN_ENDINGS）；非空时由 EndingOverlay 全屏接管
     ending: null as null | { def: MainEnding; lines: string[] },
     completedScenarios: [] as string[], // 已通关副本 id（主神按 MISSION_ORDER 顺序指派，完成推进下一个）
@@ -153,6 +157,7 @@ export const usePlayerStore = defineStore('player', {
       this.scene = 'lord'
       this.scenarioId = null
       this.encounterId = null
+      this.visitedEncounters = []
       this.combatSetup = null
       this.replayInterrupt = false
       // A-45：退出重温时整体还原本体，统一根绝散点 isReplayRun 门控的漏写回（xinmo/danger/flags 等）。
@@ -417,6 +422,8 @@ export const usePlayerStore = defineStore('player', {
       // 副本压力系统：进入副本即清空危险度与探查次数
       this.player.danger = 0
       this.exploreUsed = 0
+      this.visitedEncounters = [] // 地图迷雾重置：每次投放都从"只见入口"重新走
+
       this.exploreLimit = sc.exploreLimit ?? 3
       // 心魔被动滋长：恶魔血统 / 赵樱空在队，每次进入副本注入一次（§2.6 涨）。
       // 重温期（记忆回放）不加成：心魔被动涨落属 X-09「重温净身」范畴，与货币四漏点一并封死（A-24）。
@@ -450,6 +457,12 @@ export const usePlayerStore = defineStore('player', {
         return
       }
       this.encounterId = nextId
+      this.markVisited(nextId)
+    },
+    /** 记录踏足过的遭遇（副本地图的"已走过的路"）。幂等，重复到达不重复入列。 */
+    markVisited(id: string | null) {
+      if (!id) return
+      if (!this.visitedEncounters.includes(id)) this.visitedEncounters.push(id)
     },
     choose(idx: number, opts?: { delegate?: string }) {
       if (this.scene !== 'scenario') return
@@ -543,6 +556,7 @@ export const usePlayerStore = defineStore('player', {
       const enc = encId ? this.scenario?.encounters.find((e) => e.id === encId) : undefined
       if (enc?.combatNext) {
         this.encounterId = enc.combatNext
+        this.markVisited(enc.combatNext)
         this.scene = 'scenario'
         return
       }
@@ -709,6 +723,7 @@ export const usePlayerStore = defineStore('player', {
         // 副本 Boss 战胜利后推进到收尾遭遇（climax/escape/exit/control），避免跳过剧情收尾
         if (enc?.combatNext) {
           this.encounterId = enc.combatNext
+          this.markVisited(enc.combatNext)
           this.scene = 'scenario'
           return
         }

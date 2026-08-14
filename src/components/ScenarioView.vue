@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, defineAsyncComponent 
 import { usePlayerStore } from '../stores/player'
 import { useSquadStore } from '../stores/squad'
 import DialogueBox from './DialogueBox.vue'
+import ZoneMap from './ZoneMap.vue'
 // ink 编译器体积大，剧情演出按需加载
 const StoryView = defineAsyncComponent(() => import('./StoryView.vue'))
 import type { Outcome, AttrKey } from '../game/types'
@@ -116,9 +117,9 @@ function onStoryDone(outcome?: Outcome) {
 
     <!-- 普通遭遇内容 -->
     <div v-if="!enc?.story || storyDone">
-      <!-- 场景头图 -->
+      <!-- 场景头图（宽屏加高：全宽布局下矮头图会显得像一条色带） -->
       <div
-        class="relative h-48 w-full bg-cover bg-center"
+        class="relative h-48 w-full bg-cover bg-center lg:h-60 2xl:h-72"
         :style="sc?.bg ? { backgroundImage: `url(${sc.bg})` } : {}"
       >
         <div
@@ -143,7 +144,11 @@ function onStoryDone(outcome?: Outcome) {
         </div>
       </div>
 
-      <div class="p-4">
+      <!-- 副本地图：encounters 有向图解出的空间拓扑，常驻一条轨 + 可展开全图 -->
+      <ZoneMap />
+
+      <!-- 内容列：全宽布局下仍锁住行长（阅读舒适行宽 ~70 字），超宽屏居中而非拉满 -->
+      <div class="mx-auto w-full max-w-[900px] p-4 2xl:max-w-[1040px]">
         <!-- 限时遭遇真实倒计时：归零前未做出选择 → 超时结算（带惩罚，但不软锁） -->
         <div
           v-if="timeLeft > 0"

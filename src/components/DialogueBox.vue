@@ -151,7 +151,7 @@ watch(
         </div>
 
         <div
-          class="relative max-w-[86%] rounded-card px-3.5 py-2.5 text-sm leading-relaxed shadow-panel sm:max-w-[78%]"
+          class="relative max-w-[86%] rounded-card px-3.5 py-2.5 text-sm leading-relaxed shadow-panel sm:max-w-[min(78%,42rem)]"
           :class="
             line.side === 'right'
               ? 'rounded-br-sm border border-blood/40 text-bone'

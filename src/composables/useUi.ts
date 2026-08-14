@@ -36,6 +36,36 @@ export function useViewport() {
 }
 
 /**
+ * Canvas 色彩桥（A-TK-CONV 回归防线）。
+ *
+ * **Canvas 2D 上下文不解析 CSS 自定义属性，也不解析 `color-mix()`** ——
+ * 给 `ctx.fillStyle` 赋 `'rgb(var(--rgb-void) / .08)'` 会被静默丢弃、
+ * fillStyle 保持上一次的值，于是「半透明黑覆盖造残影」的拖尾直接失效
+ * （MatrixRain 拖尾消失即此因）。
+ *
+ * 所以 canvas 侧必须在运行时把 token **求值**成具体 rgba 字符串，
+ * 而不是退回硬编码 hex（那会脱离 tokens.css 真相源）。
+ *
+ * @param name  token 通道名，如 `'void'` → 读 `--rgb-void`（值形如 `5 4 10`）
+ * @param alpha 0–1
+ */
+export function cssRgba(name: string, alpha = 1): string {
+  const fallback: Record<string, string> = {
+    void: '5 4 10',
+    neon: '54 255 140',
+    mint: '98 240 192',
+    bone: '232 224 232'
+  }
+  let triple = fallback[name] ?? '232 224 232'
+  if (typeof window !== 'undefined') {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(`--rgb-${name}`).trim()
+    if (v) triple = v
+  }
+  const [r, g, b] = triple.split(/[\s,]+/)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+/**
  * A-15 Focus：无操作空闲检测。默认 3000ms（tokens.css `--hud-auto-hide-ms`）。
  * 任意 鼠标移动 / 点击 / 按键 / 触摸 / 滚轮 即唤醒。
  */
