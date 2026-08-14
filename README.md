@@ -1,3 +1,5 @@
+[🇬🇧 English](./README.en.md) | [🇨🇳 简体中文](./README.md)
+
 <p align="center">
   <img src="public/assets/bg/lordgod.png" width="640" alt="主神空间"/>
 </p>
