@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, watch, defineAsyncComponent } from 'vue'
+import { computed, onMounted, ref, watch, defineAsyncComponent } from 'vue'
 import { usePlayerStore } from './stores/player'
 import HudBar from './components/HudBar.vue'
 import LordGodSpace from './components/LordGodSpace.vue'
@@ -14,6 +14,7 @@ import EndingOverlay from './components/EndingOverlay.vue'
 import GeneLockFlash from './components/GeneLockFlash.vue'
 import { enableAudio, disableAudio, playBgm, sfx, trackForScenario, setTension } from './game/audio'
 import { useSettingsStore } from './stores/settings'
+import { useViewport } from './composables/useUi'
 import { syncI18nLocale } from './i18n'
 import type { Outcome } from './game/types'
 
@@ -22,6 +23,17 @@ const settings = useSettingsStore()
 const scene = computed(() => game.scene)
 // 主菜单 / 序章 为全屏影院式，隐藏常规顶栏与 HUD
 const inGame = computed(() => !['menu', 'prologue'].includes(scene.value))
+
+// ===== A-15 Focus 沉浸态 / A-16 移动端 =====
+const { isMobile } = useViewport()
+// 沉浸场景：剧情 / 战斗 / 探索。主神空间 hub(lord) 不动——那里本该有菜单（A-15 约束）
+const focusScene = computed(() => ['story', 'combat', 'scenario'].includes(scene.value))
+// 行动日志：剧情场景直接不给（A-15 #2）；战斗/探索为可收起轨（#3），移动端默认收起（A-16 #5）
+const logAvailable = computed(() => scene.value !== 'story')
+const logOpen = ref(!isMobile.value)
+watch(isMobile, (m) => {
+  logOpen.value = !m
+})
 // QA-03：副本内舞台常驻信号——scenarioId 置位且当前处于 explore/combat/story 之一时，
 // 探索/战棋/对话渲染进同一 canvas（HUD+行动日志常驻），不再整屏硬切。
 const inScenarioStage = computed(
@@ -58,14 +70,18 @@ function newGame() {
 }
 
 // 场景氛围：主神空间=神性幽紫，副本=锈血暗红，战斗=高热赤红，结算=灰烬
+// A-TK-CONV：氛围色全部由 tokens.css 派生 —— a 为「基调色掺入虚空底」，
+// b 锚定 --color-void，accent 直接引用色板通道三元组，禁止另起裸 hex。
+const mood = (tone: string, pct: number) =>
+  'color-mix(in srgb, var(--color-' + tone + ') ' + pct + '%, var(--color-void))'
 const MOODS: Record<string, { a: string; b: string; accent: string }> = {
-  lord: { a: '#1d1236', b: '#08060e', accent: '122, 92, 208' },
-  story: { a: '#221333', b: '#08060e', accent: '139, 110, 230' },
-  scenario: { a: '#2a1010', b: '#0a0607', accent: '139, 26, 26' },
-  combat: { a: '#3a0d0d', b: '#0b0505', accent: '227, 93, 67' },
-  result: { a: '#181418', b: '#08070a', accent: '107, 74, 60' },
-  prologue: { a: '#05060a', b: '#000000', accent: '120, 90, 200' },
-  menu: { a: '#03100a', b: '#000000', accent: '54, 255, 140' }
+  lord: { a: mood('psi', 26), b: 'var(--color-void)', accent: 'var(--rgb-psi)' },
+  story: { a: mood('psilit', 22), b: 'var(--color-void)', accent: 'var(--rgb-psilit)' },
+  scenario: { a: mood('blood', 30), b: 'var(--color-void)', accent: 'var(--rgb-blood)' },
+  combat: { a: mood('ember', 34), b: 'var(--color-void)', accent: 'var(--rgb-emberlit)' },
+  result: { a: mood('coal', 72), b: 'var(--color-void)', accent: 'var(--rgb-rustlit)' },
+  prologue: { a: mood('psi', 10), b: 'var(--color-void)', accent: 'var(--rgb-psi)' },
+  menu: { a: mood('jade', 14), b: 'var(--color-void)', accent: 'var(--rgb-jade)' }
 }
 
 function applyMood(s: string) {
@@ -129,8 +145,21 @@ onMounted(() => {
 
 <template>
   <div class="mx-auto flex min-h-full max-w-6xl flex-col gap-4 px-4 pb-10 pt-5">
-    <!-- ===== 品牌头部（仅游戏内场景显示） ===== -->
-    <template v-if="inGame">
+    <!-- ===== 沉浸态浮动控件（A-15 #1）：品牌头折叠为右上角小音效键，静音切换仍可达 ===== -->
+    <div v-if="inGame && focusScene" class="fixed right-3 top-3 z-50 flex gap-2">
+      <button
+        @click="settings.toggleAudio()"
+        class="tap flex items-center justify-center rounded-btn border border-soft bg-scrim-dock px-2.5 text-sm backdrop-blur transition hover:border-ember/60"
+        :class="settings.audioOn ? 'border-jade/60 text-jade' : 'text-bone/60'"
+        :title="settings.audioOn ? '关闭氛围音效' : '开启氛围音效'"
+        :aria-label="settings.audioOn ? '关闭氛围音效' : '开启氛围音效'"
+      >
+        {{ settings.audioOn ? '🔊' : '🔇' }}
+      </button>
+    </div>
+
+    <!-- ===== 品牌头部（仅游戏内非沉浸场景显示） ===== -->
+    <template v-if="inGame && !focusScene">
       <header class="relative">
         <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
           <div class="relative">
@@ -159,9 +188,10 @@ onMounted(() => {
         </div>
         <div class="rule mt-3"></div>
       </header>
-
-      <HudBar />
     </template>
+
+    <!-- HUD：沉浸场景走微条+抽屉（A-15/A-16），hub 保持完整态 -->
+    <HudBar v-if="inGame" :focus="focusScene" />
 
     <!-- ===== 主内容 ===== -->
     <main class="flex-1">
@@ -171,8 +201,8 @@ onMounted(() => {
         <LordGodSpace v-else-if="scene === 'lord'" key="lord" />
 
         <!-- 副本内舞台（QA-03）：explore / combat / story 同 canvas，HUD+行动日志常驻，中央视图原地交叉淡入 -->
-        <div v-else-if="inScenarioStage" key="stage" class="grid gap-4 lg:grid-cols-3">
-          <div class="scenario-stage relative min-h-[640px] overflow-y-auto lg:col-span-2">
+        <div v-else-if="inScenarioStage" key="stage" class="stage-wrap">
+          <div class="scenario-stage relative min-h-[560px] flex-1 overflow-y-auto">
             <transition name="stage">
               <ScenarioView v-if="scene === 'scenario'" key="explore" />
               <GridCombatView
@@ -184,14 +214,26 @@ onMounted(() => {
                 key="story"
                 story-id="start"
                 title="支线剧情 · 心魔的低语"
+                immersive
                 @done="onStoryDone"
               />
             </transition>
           </div>
-          <div class="panel h-fit p-4">
-            <h3 class="panel-hd">行动日志</h3>
+
+          <!-- 行动日志：可收起右轨（A-15 #3）；移动端为底部上滑 sheet 且默认收起（A-16 #5） -->
+          <aside v-if="logAvailable && logOpen" class="log-rail panel h-fit p-4">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <h3 class="panel-hd mb-0">行动日志</h3>
+              <button
+                class="tap shrink-0 rounded-btn border border-soft px-2 text-[11px] text-bone/55 transition hover:border-ember/60 hover:text-emberlit"
+                title="收起行动日志"
+                @click="logOpen = false"
+              >
+                收起 ▸
+              </button>
+            </div>
             <div
-              class="h-[440px] space-y-1.5 overflow-y-auto pr-1 text-xs leading-relaxed text-bone/70"
+              class="log-body space-y-1.5 overflow-y-auto pr-1 text-xs leading-relaxed text-bone/70"
             >
               <p
                 v-for="(l, i) in game.log"
@@ -201,7 +243,15 @@ onMounted(() => {
                 {{ l }}
               </p>
             </div>
-          </div>
+          </aside>
+          <button
+            v-else-if="logAvailable"
+            class="log-reopen tap rounded-btn border border-soft bg-scrim-dock px-3 text-[11px] text-bone/60 backdrop-blur transition hover:border-ember/60 hover:text-emberlit"
+            title="展开行动日志"
+            @click="logOpen = true"
+          >
+            ◂ 行动日志
+          </button>
         </div>
 
         <ResultView v-else-if="scene === 'result'" key="result" />
@@ -234,7 +284,7 @@ onMounted(() => {
       >
         <div
           class="flex items-center gap-2 rounded-lg border border-ember/60 px-5 py-2.5 text-sm text-bone shadow-ember backdrop-blur"
-          style="background: linear-gradient(180deg, rgba(139, 26, 26, 0.92), rgba(50, 8, 8, 0.94))"
+          style="background: linear-gradient(180deg, rgb(var(--rgb-blood) / 0.92), rgb(var(--rgb-blooddeep) / 0.94))"
         >
           <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emberlit shadow-ember"></span>
           {{ game.hint }}
@@ -252,6 +302,49 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* ===== A-15 #3 / A-16 #5：副本舞台占满 + 行动日志可收起轨 ===== */
+.stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.log-body {
+  max-height: 440px;
+}
+.log-reopen {
+  align-self: flex-end;
+}
+@media (min-width: 1024px) {
+  /* 桌面：舞台吃满剩余宽（约 4/5），日志为固定宽右轨 */
+  .stage-wrap {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .log-rail {
+    width: 300px;
+    flex: 0 0 300px;
+  }
+}
+@media (max-width: 639px) {
+  /* 移动态：日志改底部上滑 sheet（默认收起），不挤占棋盘宽度 */
+  .log-rail {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 45;
+    max-height: 46vh;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+  .log-body {
+    max-height: 32vh;
+  }
+  .log-reopen {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 45;
+  }
+}
+
 .toast-enter-active {
   transition: all 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
@@ -273,8 +366,8 @@ onMounted(() => {
   background: radial-gradient(
     circle at center,
     transparent 50%,
-    rgba(139, 26, 26, 0.42) 82%,
-    rgba(74, 12, 12, 0.66) 100%
+    rgb(var(--rgb-blood) / 0.42) 82%,
+    rgb(var(--rgb-blooddeep) / 0.66) 100%
   );
   animation: danger-pulse 1.9s ease-in-out infinite;
 }

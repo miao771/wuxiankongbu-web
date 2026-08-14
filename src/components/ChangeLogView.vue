@@ -10,8 +10,8 @@ defineEmits<{ close: [] }>()
     class="fixed inset-0 z-50 flex items-center justify-center bg-ash/80 backdrop-blur-sm"
     @click.self="$emit('close')"
   >
-    <div class="panel mx-4 max-h-[78vh] w-full max-w-lg overflow-hidden rounded-xl border border-frost/20">
-      <div class="flex items-center justify-between border-b border-white/10 px-5 py-3">
+    <div class="panel mx-4 max-h-[78vh] w-full max-w-lg overflow-hidden rounded-card border border-frost/20">
+      <div class="flex items-center justify-between border-b border-faint px-5 py-3">
         <h3 class="font-display text-sm font-semibold tracking-wide text-frost">更新日志</h3>
         <button class="text-dust transition-colors hover:text-bone" @click="$emit('close')">✕</button>
       </div>
@@ -35,7 +35,7 @@ defineEmits<{ close: [] }>()
         </div>
       </div>
 
-      <div class="border-t border-white/10 px-5 py-2.5 text-right">
+      <div class="border-t border-faint px-5 py-2.5 text-right">
         <button class="btn btn-sm" @click="$emit('close')">关闭</button>
       </div>
     </div>

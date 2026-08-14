@@ -33,11 +33,11 @@ const savedAt = computed(() => {
       <h3 class="panel-hd">个人房间</h3>
 
       <div
-        class="flex items-center gap-3 rounded-xl border border-rust/70 p-3"
-        style="background: linear-gradient(90deg, rgba(43, 47, 54, 0.42), rgba(13, 11, 16, 0.45))"
+        class="flex items-center gap-3 rounded-card border border-rust/70 p-3"
+        style="background: linear-gradient(90deg, rgb(var(--rgb-steel) / 0.42), rgb(var(--rgb-ash) / 0.45))"
       >
         <div
-          class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 border-rustlit/70 shadow-panel portrait-idle"
+          class="h-16 w-16 shrink-0 overflow-hidden rounded-card border-2 border-rustlit/70 shadow-panel portrait-idle"
         >
           <img :src="portrait('player', 'neutral')" class="h-full w-full object-cover" alt="" />
         </div>

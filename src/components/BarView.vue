@@ -75,8 +75,8 @@ const aliveMates = computed(() => squad.members.filter((m) => m.alive))
           <div
             v-for="rep in OTHER_TEAM_REPS"
             :key="rep.id"
-            class="lift rounded-xl border border-rust/70 p-3"
-            style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.34), rgba(13, 11, 16, 0.5))"
+            class="lift rounded-card border border-rust/70 p-3"
+            style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.34), rgb(var(--rgb-ash) / 0.5))"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
@@ -140,7 +140,7 @@ const aliveMates = computed(() => squad.members.filter((m) => m.alive))
           <div
             v-for="t in intel"
             :key="t.id"
-            class="rounded-lg border border-rust/50 bg-black/40 p-2.5"
+            class="rounded-lg border border-rust/50 bg-scrim-panel p-2.5"
           >
             <div class="flex items-center justify-between">
               <span class="font-display text-bone">{{ t.name }}</span>

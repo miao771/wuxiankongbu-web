@@ -29,12 +29,12 @@ function matLabel(needId: string): string {
       <div
         v-for="m in MANUFACTURES"
         :key="m.id"
-        class="lift relative overflow-hidden rounded-xl border border-rust/70 p-3"
-        style="background: linear-gradient(180deg, rgba(201, 162, 39, 0.08), rgba(13, 11, 16, 0.5))"
+        class="lift relative overflow-hidden rounded-card border border-rust/70 p-3"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-gold) / 0.08), rgb(var(--rgb-ash) / 0.5))"
       >
         <span
           class="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rotate-45 opacity-[0.07]"
-          style="background: repeating-linear-gradient(45deg, #eccb63 0 4px, transparent 4px 8px)"
+          style="background: repeating-linear-gradient(45deg, var(--color-goldlit) 0 4px, transparent 4px 8px)"
         ></span>
 
         <div class="flex items-center gap-2">

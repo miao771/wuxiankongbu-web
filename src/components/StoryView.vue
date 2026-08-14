@@ -8,7 +8,10 @@ import { InkRunner, inkSource } from '../game/inkBridge'
 import DialogueBox from './DialogueBox.vue'
 import type { Outcome, AttrKey } from '../game/types'
 
-const props = defineProps<{ storyId?: string; title?: string }>()
+// A-15 #2：immersive=true 时去掉 max-w-3xl 居中卡片框 → 满铺背景 + 底部锚定对话框
+const props = withDefaults(defineProps<{ storyId?: string; title?: string; immersive?: boolean }>(), {
+  immersive: false
+})
 const emit = defineEmits<{ (e: 'done', outcome?: Outcome): void }>()
 
 const game = usePlayerStore()
@@ -91,7 +94,10 @@ function done() {
 </script>
 
 <template>
-  <div class="panel panel-psi mx-auto max-w-3xl overflow-hidden">
+  <div
+    class="panel panel-psi overflow-hidden"
+    :class="immersive ? 'story-immersive flex w-full flex-col' : 'mx-auto max-w-3xl'"
+  >
     <p v-if="inkError" class="border-b border-blood/50 px-4 py-2 text-[11px] text-blood">
       ink 脚本编译失败，已回退：{{ inkError }}
     </p>
@@ -100,7 +106,10 @@ function done() {
       ⚠ 该剧情缺少回退数据（无对应 STORY 节点），已安全跳过以防卡死。
     </p>
 
-    <DialogueBox :key="tick" :lines="lines" :title="title ?? '支线剧情'" @finished="onFinished" />
+    <!-- 沉浸态：对话区自动吃满剩余高度，选项/结局锚定底部 -->
+    <div :class="immersive ? 'flex min-h-0 flex-1 flex-col' : ''">
+      <DialogueBox :key="tick" :lines="lines" :title="title ?? '支线剧情'" @finished="onFinished" />
+    </div>
 
     <div v-if="legacyBroken && !ended" class="border-t border-rust/70 p-4">
       <button @click="done" class="btn btn-psi w-full">继续</button>
@@ -128,3 +137,16 @@ function done() {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* A-15 #2：沉浸剧情满铺——对话区吃满高度、选项与结局锚定底部（不再是窄卡片） */
+.story-immersive {
+  min-height: min(78vh, 720px);
+}
+/* A-16 #4：移动态满铺，底部对话/选项区约占 38% 屏高 */
+@media (max-width: 639px) {
+  .story-immersive {
+    min-height: calc(100vh - var(--hud-collapsed-h) - 88px);
+  }
+}
+</style>

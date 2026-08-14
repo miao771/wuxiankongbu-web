@@ -42,7 +42,7 @@ function frame() {
   if (!ctx) return
   const now = performance.now()
   const intensity = Math.min(1, (now - bootStart) / props.rampMs)
-  ctx.fillStyle = 'rgba(0,0,0,0.08)'
+  ctx.fillStyle = 'rgb(var(--rgb-void) / 0.08)'
   ctx.fillRect(0, 0, w, h)
   ctx.font = `${fontSize}px "Courier New", monospace`
   ctx.textBaseline = 'top'
@@ -54,7 +54,7 @@ function frame() {
     const y = drops[i] * fontSize
     const ch = glyphs[(Math.random() * glyphs.length) | 0]
     // 头部偶尔更亮（白绿），形成引导点
-    ctx.fillStyle = Math.random() < 0.05 ? 'rgba(220,255,235,0.95)' : `rgba(${props.color},0.85)`
+    ctx.fillStyle = Math.random() < 0.05 ? 'color-mix(in srgb, var(--color-neon) 20%, rgb(var(--rgb-bone) / 0.95))' : `rgba(${props.color},0.85)`
     ctx.fillText(ch, x, y)
     drops[i] += props.speed
     if (y > h && Math.random() > 0.975) drops[i] = 0
@@ -67,7 +67,7 @@ function frame() {
 function staticFrames() {
   for (let k = 0; k < 70; k++) {
     if (!ctx) break
-    ctx.fillStyle = 'rgba(0,0,0,0.08)'
+    ctx.fillStyle = 'rgb(var(--rgb-void) / 0.08)'
     ctx.fillRect(0, 0, w, h)
     ctx.font = `${fontSize}px "Courier New", monospace`
     ctx.textBaseline = 'top'

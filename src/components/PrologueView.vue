@@ -190,7 +190,7 @@ const canEnter = computed(() => broadcastDone.value)
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.6) 82%);
+  background: radial-gradient(circle at 50% 46%, rgb(var(--rgb-void) / 0.12), rgb(var(--rgb-void) / 0.6) 82%);
 }
 .ad-screen {
   position: relative;
@@ -209,8 +209,8 @@ const canEnter = computed(() => broadcastDone.value)
   font-size: clamp(20px, 4.4vw, 34px);
   line-height: 1.55;
   letter-spacing: 0.08em;
-  color: #62f0c0;
-  text-shadow: 0 0 8px rgba(98, 240, 192, 0.8), 0 0 22px rgba(98, 240, 192, 0.4);
+  color: var(--color-mint);
+  text-shadow: 0 0 8px rgb(var(--rgb-mint) / 0.8), 0 0 22px rgb(var(--rgb-mint) / 0.4);
   white-space: pre-wrap;
   margin: 0;
   font-weight: 700;
@@ -219,15 +219,15 @@ const canEnter = computed(() => broadcastDone.value)
   animation: glitch 2.2s infinite;
 }
 @keyframes glitch {
-  0%, 92%, 100% { transform: translate(0, 0); text-shadow: 0 0 8px rgba(98, 240, 192, 0.8), 0 0 22px rgba(98, 240, 192, 0.4); }
-  93% { transform: translate(-2px, 1px); text-shadow: 2px 0 rgba(195, 57, 43, 0.7), -2px 0 rgba(122, 92, 208, 0.7); }
-  96% { transform: translate(2px, -1px); text-shadow: -2px 0 rgba(195, 57, 43, 0.7), 2px 0 rgba(122, 92, 208, 0.7); }
+  0%, 92%, 100% { transform: translate(0, 0); text-shadow: 0 0 8px rgb(var(--rgb-mint) / 0.8), 0 0 22px rgb(var(--rgb-mint) / 0.4); }
+  93% { transform: translate(-2px, 1px); text-shadow: 2px 0 rgb(var(--rgb-ember) / 0.7), -2px 0 rgb(var(--rgb-psi) / 0.7); }
+  96% { transform: translate(2px, -1px); text-shadow: -2px 0 rgb(var(--rgb-ember) / 0.7), 2px 0 rgb(var(--rgb-psi) / 0.7); }
 }
 .ad-actions {
   margin-top: 38px;
 }
 .ad-prompt {
-  color: rgba(232, 224, 232, 0.5);
+  color: rgb(var(--rgb-bone) / 0.5);
   font-size: 13px;
   letter-spacing: 0.3em;
   margin-bottom: 18px;
@@ -249,33 +249,33 @@ const canEnter = computed(() => broadcastDone.value)
   background: transparent;
 }
 .btn-yes {
-  color: #e35d43;
-  border: 1px solid rgba(227, 93, 67, 0.7);
-  box-shadow: 0 0 0 1px rgba(227, 93, 67, 0.3), 0 0 26px -4px rgba(227, 93, 67, 0.6);
+  color: var(--color-emberlit);
+  border: 1px solid rgb(var(--rgb-emberlit) / 0.7);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-emberlit) / 0.3), 0 0 26px -4px rgb(var(--rgb-emberlit) / 0.6);
   animation: yespulse 1.8s ease-in-out infinite;
 }
 .btn-yes:hover {
-  background: rgba(227, 93, 67, 0.16);
-  box-shadow: 0 0 0 1px rgba(227, 93, 67, 0.6), 0 0 36px -2px rgba(227, 93, 67, 0.85);
+  background: rgb(var(--rgb-emberlit) / 0.16);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-emberlit) / 0.6), 0 0 36px -2px rgb(var(--rgb-emberlit) / 0.85);
 }
 @keyframes yespulse {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(227, 93, 67, 0.3), 0 0 22px -6px rgba(227, 93, 67, 0.5); }
-  50% { box-shadow: 0 0 0 1px rgba(227, 93, 67, 0.6), 0 0 40px -2px rgba(227, 93, 67, 0.9); }
+  0%, 100% { box-shadow: 0 0 0 1px rgb(var(--rgb-emberlit) / 0.3), 0 0 22px -6px rgb(var(--rgb-emberlit) / 0.5); }
+  50% { box-shadow: 0 0 0 1px rgb(var(--rgb-emberlit) / 0.6), 0 0 40px -2px rgb(var(--rgb-emberlit) / 0.9); }
 }
 .btn-no {
-  color: rgba(232, 224, 232, 0.55);
-  border: 1px solid rgba(232, 224, 232, 0.22);
+  color: rgb(var(--rgb-bone) / 0.55);
+  border: 1px solid rgb(var(--rgb-bone) / 0.22);
 }
 .btn-no:hover {
-  color: rgba(232, 224, 232, 0.85);
-  border-color: rgba(232, 224, 232, 0.45);
+  color: rgb(var(--rgb-bone) / 0.85);
+  border-color: rgb(var(--rgb-bone) / 0.45);
 }
 .reject-msg {
   margin-top: 18px;
-  color: #b79cf0;
+  color: var(--color-psilit);
   font-size: 14px;
   letter-spacing: 0.12em;
-  text-shadow: 0 0 12px rgba(122, 92, 208, 0.7);
+  text-shadow: 0 0 12px rgb(var(--rgb-psi) / 0.7);
 }
 
 /* ===== 白光过渡 ===== */
@@ -283,7 +283,7 @@ const canEnter = computed(() => broadcastDone.value)
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: radial-gradient(circle at center, #ffffff 0%, #eaf3ff 40%, #cfe0ff 100%);
+  background: radial-gradient(circle at center, var(--color-bone) 0%, color-mix(in srgb, var(--color-frost) 18%, var(--color-bone)) 40%, color-mix(in srgb, var(--color-frost) 32%, var(--color-bone)) 100%);
 }
 .flash-enter-active { animation: flashin 0.5s ease-out forwards; }
 .flash-leave-active { animation: flashout 0.9s ease-in forwards; }
@@ -301,8 +301,8 @@ const canEnter = computed(() => broadcastDone.value)
   justify-content: center;
   gap: 36px;
   background:
-    radial-gradient(circle at 50% 38%, rgba(122, 92, 208, 0.16), transparent 55%),
-    radial-gradient(circle at 50% 120%, rgba(20, 12, 40, 0.9), #05040a 70%);
+    radial-gradient(circle at 50% 38%, rgb(var(--rgb-psi) / 0.16), transparent 55%),
+    radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--color-psi) 15%, rgb(var(--rgb-void) / 0.9)), var(--color-void) 70%);
 }
 .orb-wrap {
   position: relative;
@@ -317,11 +317,11 @@ const canEnter = computed(() => broadcastDone.value)
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #ffffff 0%, #d8caf7 18%, #7a5cd0 52%, #2c1d5c 100%);
+  background: radial-gradient(circle at 38% 34%, var(--color-bone) 0%, color-mix(in srgb, var(--color-psilit) 45%, var(--color-bone)) 18%, var(--color-psi) 52%, color-mix(in srgb, var(--color-psi) 36%, var(--color-void)) 100%);
   box-shadow:
-    0 0 30px 6px rgba(183, 156, 240, 0.7),
-    0 0 80px 18px rgba(122, 92, 208, 0.55),
-    inset -10px -12px 30px rgba(20, 10, 45, 0.7);
+    0 0 30px 6px rgb(var(--rgb-psilit) / 0.7),
+    0 0 80px 18px rgb(var(--rgb-psi) / 0.55),
+    inset -10px -12px 30px color-mix(in srgb, var(--color-psi) 18%, rgb(var(--rgb-void) / 0.7));
   animation: orbpulse 3.4s ease-in-out infinite;
 }
 .orb-halo {
@@ -329,7 +329,7 @@ const canEnter = computed(() => broadcastDone.value)
   width: 200px;
   height: 200px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(122, 92, 208, 0.28) 0%, transparent 62%);
+  background: radial-gradient(circle, rgb(var(--rgb-psi) / 0.28) 0%, transparent 62%);
   animation: halopulse 3.4s ease-in-out infinite;
   pointer-events: none;
 }
@@ -346,9 +346,9 @@ const canEnter = computed(() => broadcastDone.value)
   width: calc(100% - 48px);
   padding: 22px 26px;
   border-radius: 12px;
-  background: rgba(13, 11, 16, 0.72);
-  border: 1px solid rgba(122, 92, 208, 0.4);
-  box-shadow: 0 0 0 1px rgba(122, 92, 208, 0.18), 0 0 36px -8px rgba(122, 92, 208, 0.6);
+  background: rgb(var(--rgb-ash) / 0.72);
+  border: 1px solid rgb(var(--rgb-psi) / 0.4);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-psi) / 0.18), 0 0 36px -8px rgb(var(--rgb-psi) / 0.6);
   backdrop-filter: blur(3px);
 }
 .broadcast-text {
@@ -356,17 +356,17 @@ const canEnter = computed(() => broadcastDone.value)
   font-family: 'Noto Serif SC', serif;
   font-size: clamp(14px, 2.4vw, 17px);
   line-height: 1.85;
-  color: #e8e0e8;
+  color: var(--color-bone);
   white-space: pre-wrap;
   letter-spacing: 0.02em;
-  text-shadow: 0 0 14px rgba(122, 92, 208, 0.35);
+  text-shadow: 0 0 14px rgb(var(--rgb-psi) / 0.35);
 }
 .caret {
-  color: #62f0c0;
+  color: var(--color-mint);
   animation: blink 1s step-end infinite;
 }
 .caret.psi {
-  color: #b79cf0;
+  color: var(--color-psilit);
 }
 @keyframes blink {
   50% { opacity: 0; }
@@ -383,15 +383,15 @@ const canEnter = computed(() => broadcastDone.value)
   padding: 13px 30px;
   border-radius: 8px;
   cursor: pointer;
-  color: #f0e9ff;
-  background: linear-gradient(180deg, rgba(122, 92, 208, 0.32), rgba(44, 29, 92, 0.5));
-  border: 1px solid rgba(183, 156, 240, 0.7);
-  box-shadow: 0 0 0 1px rgba(122, 92, 208, 0.4), 0 0 28px -4px rgba(122, 92, 208, 0.7);
+  color: color-mix(in srgb, var(--color-psilit) 22%, var(--color-bone));
+  background: linear-gradient(180deg, rgb(var(--rgb-psi) / 0.32), color-mix(in srgb, var(--color-psi) 36%, rgb(var(--rgb-void) / 0.5)));
+  border: 1px solid rgb(var(--rgb-psilit) / 0.7);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-psi) / 0.4), 0 0 28px -4px rgb(var(--rgb-psi) / 0.7);
   transition: all 0.2s ease;
   animation: yespulse 2.2s ease-in-out infinite;
 }
 .btn-enter:hover {
-  background: linear-gradient(180deg, rgba(122, 92, 208, 0.5), rgba(44, 29, 92, 0.65));
+  background: linear-gradient(180deg, rgb(var(--rgb-psi) / 0.5), color-mix(in srgb, var(--color-psi) 36%, rgb(var(--rgb-void) / 0.65)));
 }
 
 /* ===== 过渡 ===== */

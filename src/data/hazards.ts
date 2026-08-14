@@ -187,7 +187,11 @@ export function defaultHazards(): Array<{ col: number; row: number; kind: Hazard
 // 仅用既有四种地形，靠布局差异区分：洋馆封锁(火+桶+掩体) / 异形酸巢(酸液隘口) /
 // 侏罗纪开阔(集装箱掩体) / 神鬼(火把+虫瓮+俑像) / 追踪者燃城(满场火) / 星河岩脊 / 魔戒熔岩。
 // 注意避开出生格：玩家(1,5)、队友(0,4)(2,5)(0,5)、敌人(5,0)(3,1)(6,1)(4,0)。
-export type HazardLayout = { col: number; row: number; kind: HazardKind }
+/** A-PROPSKIN：`skin` 为副本专属道具皮肤 id（可选）。
+ *  渲染侧取 `/assets/hazards/{skin}.png`，缺图自动回退到
+ *  `/assets/hazards/{kind}.png`，再回退 SVG 矢量图标。
+ *  皮肤只改外观，机制/数值仍取 HAZARDS[kind] —— 零平衡风险。 */
+export type HazardLayout = { col: number; row: number; kind: HazardKind; skin?: string }
 
 export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
   // 生化危机·洋馆：东侧火线、中央大厅爆炸桶、接待台后掩体、实验室酸溢
@@ -195,70 +199,70 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 5, row: 1, kind: 'fire' },
     { col: 6, row: 0, kind: 'fire' },
     { col: 4, row: 1, kind: 'fire' },
-    { col: 3, row: 2, kind: 'barrel' },
-    { col: 4, row: 2, kind: 'barrel' },
-    { col: 1, row: 4, kind: 'cover' },
-    { col: 2, row: 4, kind: 'cover' },
+    { col: 3, row: 2, kind: 'barrel', skin: 'fuelcan' },
+    { col: 4, row: 2, kind: 'barrel', skin: 'fuelcan' },
+    { col: 1, row: 4, kind: 'cover', skin: 'furniture' },
+    { col: 2, row: 4, kind: 'cover', skin: 'crate' },
     { col: 2, row: 1, kind: 'acid' },
     { col: 3, row: 0, kind: 'lantern' },
     { col: 0, row: 2, kind: 'furniture' }
   ],
   // 咒怨：家具即掩体（切断怨灵视线），仅一盏吊灯可作爆发点——留白即是逃生空间
   juon: [
-    { col: 2, row: 2, kind: 'cover' },
-    { col: 3, row: 3, kind: 'cover' },
-    { col: 4, row: 1, kind: 'cover' },
-    { col: 1, row: 3, kind: 'cover' },
-    { col: 5, row: 1, kind: 'barrel' },
+    { col: 2, row: 2, kind: 'cover', skin: 'furniture' },
+    { col: 3, row: 3, kind: 'cover', skin: 'mirror' },
+    { col: 4, row: 1, kind: 'cover', skin: 'furniture' },
+    { col: 1, row: 3, kind: 'cover', skin: 'mirror' },
+    { col: 5, row: 1, kind: 'barrel', skin: 'lantern' },
     { col: 2, row: 4, kind: 'furniture' }
   ],
   // 死神来了：无战斗；仅作 ambush 兜底——空旷庭院，几乎无陷阱
   death: [
-    { col: 1, row: 4, kind: 'cover' },
-    { col: 4, row: 1, kind: 'cover' }
+    { col: 1, row: 4, kind: 'cover', skin: 'furniture' },
+    { col: 4, row: 1, kind: 'cover', skin: 'wreck' }
   ],
   // 异形·巢穴：顶滴酸液 + Explosive 卵囊 + 通风管掩体（垂直酸巢）
   alien: [
     { col: 2, row: 1, kind: 'acid' },
     { col: 4, row: 1, kind: 'acid' },
     { col: 3, row: 2, kind: 'acid' },
-    { col: 6, row: 0, kind: 'barrel' },
-    { col: 5, row: 1, kind: 'barrel' },
-    { col: 0, row: 4, kind: 'cover' },
+    { col: 6, row: 0, kind: 'barrel', skin: 'resinsac' },
+    { col: 5, row: 1, kind: 'barrel', skin: 'resinsac' },
+    { col: 0, row: 4, kind: 'cover', skin: 'vent' },
     { col: 4, row: 2, kind: 'resinsac' },
     { col: 1, row: 2, kind: 'resinsac' }
   ],
   // 侏罗纪：开阔地与集装箱掩体、燃料罐，留出包抄通道
   jurassic: [
-    { col: 1, row: 4, kind: 'cover' },
-    { col: 2, row: 4, kind: 'cover' },
-    { col: 4, row: 2, kind: 'cover' },
-    { col: 5, row: 4, kind: 'cover' },
-    { col: 2, row: 1, kind: 'barrel' },
-    { col: 4, row: 1, kind: 'barrel' },
+    { col: 1, row: 4, kind: 'cover', skin: 'crate' },
+    { col: 2, row: 4, kind: 'cover', skin: 'crate' },
+    { col: 4, row: 2, kind: 'cover', skin: 'wreck' },
+    { col: 5, row: 4, kind: 'cover', skin: 'crate' },
+    { col: 2, row: 1, kind: 'barrel', skin: 'fuelcan' },
+    { col: 4, row: 1, kind: 'barrel', skin: 'fuelcan' },
     { col: 1, row: 2, kind: 'crate' }
   ],
   // 神鬼传奇：火把(火) + 圣甲虫瓮(爆炸桶) + 俑像(掩体)
   mummy: [
-    { col: 2, row: 1, kind: 'fire' },
-    { col: 4, row: 1, kind: 'fire' },
-    { col: 2, row: 2, kind: 'cover' },
-    { col: 4, row: 2, kind: 'cover' },
-    { col: 5, row: 1, kind: 'barrel' },
-    { col: 1, row: 3, kind: 'barrel' },
+    { col: 2, row: 1, kind: 'fire', skin: 'brazier' },
+    { col: 4, row: 1, kind: 'fire', skin: 'brazier' },
+    { col: 2, row: 2, kind: 'cover', skin: 'statue' },
+    { col: 4, row: 2, kind: 'cover', skin: 'statue' },
+    { col: 5, row: 1, kind: 'barrel', skin: 'urn' },
+    { col: 1, row: 3, kind: 'barrel', skin: 'urn' },
     { col: 3, row: 3, kind: 'urn' },
     { col: 1, row: 2, kind: 'statue' }
   ],
   // 生化危机2·追踪者：满场燃烧瓦砾 + 废弃车辆掩体
   re2: [
-    { col: 2, row: 1, kind: 'fire' },
+    { col: 2, row: 1, kind: 'fire', skin: 'rubble' },
     { col: 4, row: 1, kind: 'fire' },
-    { col: 5, row: 1, kind: 'fire' },
+    { col: 5, row: 1, kind: 'fire', skin: 'rubble' },
     { col: 3, row: 2, kind: 'fire' },
-    { col: 1, row: 3, kind: 'barrel' },
-    { col: 3, row: 3, kind: 'barrel' },
-    { col: 0, row: 4, kind: 'cover' },
-    { col: 5, row: 4, kind: 'cover' },
+    { col: 1, row: 3, kind: 'barrel', skin: 'fuelcan' },
+    { col: 3, row: 3, kind: 'barrel', skin: 'wreck' },
+    { col: 0, row: 4, kind: 'cover', skin: 'wreck' },
+    { col: 5, row: 4, kind: 'cover', skin: 'wreck' },
     { col: 4, row: 3, kind: 'fuelcan' },
     { col: 2, row: 3, kind: 'wreck' }
   ],
@@ -267,28 +271,28 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 2, row: 2, kind: 'acid' },
     { col: 3, row: 2, kind: 'acid' },
     { col: 4, row: 2, kind: 'acid' },
-    { col: 5, row: 1, kind: 'barrel' },
-    { col: 1, row: 3, kind: 'barrel' },
-    { col: 0, row: 4, kind: 'cover' },
+    { col: 5, row: 1, kind: 'barrel', skin: 'resinsac' },
+    { col: 1, row: 3, kind: 'barrel', skin: 'resinsac' },
+    { col: 0, row: 4, kind: 'cover', skin: 'vent' },
     { col: 2, row: 1, kind: 'resinsac' }
   ],
   // 星河战队·虫潮：岩脊掩体(交叉火力) + 爆虫罐（团战若走标准棋盘亦适用）
   starship: [
-    { col: 2, row: 0, kind: 'cover' },
-    { col: 2, row: 1, kind: 'cover' },
-    { col: 1, row: 4, kind: 'cover' },
-    { col: 5, row: 1, kind: 'barrel' },
-    { col: 1, row: 3, kind: 'barrel' },
+    { col: 2, row: 0, kind: 'cover', skin: 'ridge' },
+    { col: 2, row: 1, kind: 'cover', skin: 'ridge' },
+    { col: 1, row: 4, kind: 'cover', skin: 'ridge' },
+    { col: 5, row: 1, kind: 'barrel', skin: 'bugbomb' },
+    { col: 1, row: 3, kind: 'barrel', skin: 'bugbomb' },
     { col: 3, row: 0, kind: 'ridge' }
   ],
   // 魔戒·末日火山：熔岩(火)主导 + 窄崖岩掩体 + 滚石(爆炸桶)
   lotr: [
-    { col: 2, row: 2, kind: 'fire' },
-    { col: 4, row: 2, kind: 'fire' },
-    { col: 5, row: 1, kind: 'fire' },
-    { col: 3, row: 2, kind: 'fire' },
-    { col: 1, row: 4, kind: 'cover' },
-    { col: 3, row: 3, kind: 'barrel' },
+    { col: 2, row: 2, kind: 'fire', skin: 'lava' },
+    { col: 4, row: 2, kind: 'fire', skin: 'lava' },
+    { col: 5, row: 1, kind: 'fire', skin: 'lava' },
+    { col: 3, row: 2, kind: 'fire', skin: 'lava' },
+    { col: 1, row: 4, kind: 'cover', skin: 'ridge' },
+    { col: 3, row: 3, kind: 'barrel', skin: 'boulder' },
     { col: 4, row: 3, kind: 'lava' },
     { col: 2, row: 3, kind: 'ridge' },
     { col: 5, row: 2, kind: 'lava' }

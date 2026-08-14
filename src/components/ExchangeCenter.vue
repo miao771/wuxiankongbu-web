@@ -59,7 +59,7 @@ function afford(points: number, branch: number) {
         v-for="k in attrKeys"
         :key="k"
         class="flex items-center gap-3 rounded-lg border border-rust/60 px-3 py-2.5"
-        style="background: linear-gradient(90deg, rgba(43, 47, 54, 0.4), rgba(13, 11, 16, 0.4))"
+        style="background: linear-gradient(90deg, rgb(var(--rgb-steel) / 0.4), rgb(var(--rgb-ash) / 0.4))"
       >
         <span class="w-14 text-sm text-bone/80">{{ ATTR_LABELS[k] }}</span>
         <span class="font-display text-xl font-semibold" :class="ATTR_TONE[k]">
@@ -80,9 +80,9 @@ function afford(points: number, branch: number) {
       <div
         v-for="b in BLOODLINES"
         :key="b.id"
-        class="lift rounded-xl border p-3"
+        class="lift rounded-card border p-3"
         :class="p.bloodline === b.id ? 'border-psi/70 shadow-psi' : 'border-rust/70'"
-        style="background: linear-gradient(180deg, rgba(122, 92, 208, 0.1), rgba(13, 11, 16, 0.5))"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-psi) / 0.1), rgb(var(--rgb-ash) / 0.5))"
       >
         <div class="flex items-center gap-2">
           <span class="font-display font-semibold text-psilit">{{ b.name }}</span>
@@ -108,9 +108,9 @@ function afford(points: number, branch: number) {
       <div
         v-for="s in SKILLS"
         :key="s.id"
-        class="lift rounded-xl border p-3"
+        class="lift rounded-card border p-3"
         :class="p.skills.includes(s.id) ? 'border-gold/60 shadow-gold' : 'border-rust/70'"
-        style="background: linear-gradient(180deg, rgba(201, 162, 39, 0.08), rgba(13, 11, 16, 0.5))"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-gold) / 0.08), rgb(var(--rgb-ash) / 0.5))"
       >
         <div class="flex items-center gap-2">
           <span class="font-display font-semibold text-goldlit">{{ s.name }}</span>
@@ -136,9 +136,9 @@ function afford(points: number, branch: number) {
       <div
         v-for="i in ITEMS"
         :key="i.id"
-        class="lift rounded-xl border p-3"
+        class="lift rounded-card border p-3"
         :class="p.items.some((x) => x.defId === i.id) ? 'border-frost/50' : 'border-rust/70'"
-        style="background: linear-gradient(180deg, rgba(90, 169, 214, 0.08), rgba(13, 11, 16, 0.5))"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-frost) / 0.08), rgb(var(--rgb-ash) / 0.5))"
       >
         <div class="flex items-center gap-2">
           <span class="font-display font-semibold text-frost">{{ i.name }}</span>

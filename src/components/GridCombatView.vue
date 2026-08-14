@@ -249,25 +249,36 @@ function unitAt(q: number, r: number): Unit | undefined {
   return G.value?.units.find((u) => u.hp > 0 && u.q === q && u.r === r)
 }
 
+// A-TK-CONV：格子高亮改用色板工具类（fill-<token>/<alpha>），
+// 不再用 fill-[rgba(...)] 任意值绕过 tokens.css。
 function cellClass(c: HexCell): string {
   const k = key(c.q, c.r)
-  if (targetCells.value.has(k)) return 'fill-[rgba(214,90,60,.34)] stroke-ember'
-  if (moveCells.value.has(k)) return 'fill-[rgba(90,169,214,.20)] stroke-frost/80'
-  if (allyIntent.value.target.has(k)) return 'fill-[rgba(230,180,60,.30)] stroke-goldlit'
-  if (allyIntent.value.move.has(k)) return 'fill-[rgba(90,169,214,.14)] stroke-frost/60'
-  if (intents.value.attack.has(k)) return 'fill-[rgba(160,20,20,.34)] stroke-blood'
-  if (intents.value.move.has(k)) return 'fill-[rgba(120,20,20,.16)] stroke-blood/60'
-  return 'fill-[rgba(18,15,22,.62)] stroke-white/10'
+  if (targetCells.value.has(k)) return 'fill-emberlit/[.34] stroke-ember'
+  if (moveCells.value.has(k)) return 'fill-frost/20 stroke-frost/80'
+  if (allyIntent.value.target.has(k)) return 'fill-goldlit/30 stroke-goldlit'
+  if (allyIntent.value.move.has(k)) return 'fill-frost/[.14] stroke-frost/60'
+  if (intents.value.attack.has(k)) return 'fill-blood/[.34] stroke-blood'
+  if (intents.value.move.has(k)) return 'fill-blood/[.16] stroke-blood/60'
+  return 'fill-coal/[.62] stroke-faint'
 }
 
 // 地形标签（中文单字，侧栏用；不依赖 emoji 字体，避免部分系统中 🛢/☣ 渲染成黑块）
 const HAZ_ICON: Record<string, string> = { fire: '火', barrel: '桶', acid: '酸', cover: '盾' }
 // 地形矢量图标配色（SVG 图标兜底，跨平台一致，不依赖 emoji 字形）
+// A-TK-CONV：一律走 tokens.css。注意 SVG **表现属性**（fill="" / stroke=""）
+// 不解析 CSS 自定义属性，故模板改用 :style 绑定 fill/stroke，使 var() 生效。
 const HAZ_COLOR: Record<string, string> = {
-  fire: '#ff6a2c',
-  barrel: '#e0a83a',
-  acid: '#7fd35a',
-  cover: '#5aa9d6'
+  fire: 'var(--color-emberlit)',
+  barrel: 'var(--color-gold)',
+  acid: 'var(--color-jade)',
+  cover: 'var(--color-frost)'
+}
+// 矢量图标描边（同色系提亮，由色板 color-mix 派生，不另起裸 hex）
+const HAZ_EDGE: Record<string, string> = {
+  fire: 'color-mix(in srgb, var(--color-emberlit) 42%, var(--color-bone))',
+  barrel: 'color-mix(in srgb, var(--color-goldlit) 52%, var(--color-bone))',
+  acid: 'color-mix(in srgb, var(--color-jade) 42%, var(--color-bone))',
+  cover: 'color-mix(in srgb, var(--color-frost) 42%, var(--color-bone))'
 }
 // 地形图片图标（可选，由美术产出）：放入 public/assets/hazards/{kind}.png 即自动启用；
 // 缺失或加载失败时下方 SVG 矢量图标兜底，保证任何环境都不会黑屏。
@@ -293,18 +304,45 @@ const HAZ_IMG: Record<string, string> = {
   vent: '/assets/hazards/vent.png',
   wreck: '/assets/hazards/wreck.png'
 }
-const hazImgOk = reactive<Record<string, boolean>>({})
-function hazImgReady(kind: string | undefined): boolean {
-  return !!kind && !!HAZ_IMG[kind] && hazImgOk[kind] === true
+// —— A-PROPSKIN：道具贴图三级回退（副本专属皮肤 → 通用 kind 贴图 → SVG 矢量）——
+// hazArtOk 以 URL 为键，探测结果即"能不能用这张脸"，与机制完全解耦：
+// 皮肤只改外观，伤害/触发仍取 HAZARDS[kind]，缺图自动降级，零平衡风险。
+const hazArtOk = reactive<Record<string, boolean>>({})
+const skinUrl = (skin: string) => '/assets/hazards/' + skin + '.png'
+
+function probe(url: string) {
+  if (url in hazArtOk) return
+  hazArtOk[url] = false
+  const img = new Image()
+  img.onload = () => { hazArtOk[url] = true }
+  img.onerror = () => { hazArtOk[url] = false }
+  img.src = url
 }
-onMounted(() => {
-  for (const [kind, url] of Object.entries(HAZ_IMG)) {
-    const img = new Image()
-    img.onload = () => { hazImgOk[kind] = true }
-    img.onerror = () => { hazImgOk[kind] = false }
-    img.src = url
+
+/** 该格最终用哪张贴图；返回 undefined 表示走 SVG 矢量兜底 */
+function hazArtUrl(c: HexCell): string | undefined {
+  if (c.hazardSkin) {
+    const s = skinUrl(c.hazardSkin)
+    if (hazArtOk[s]) return s
   }
+  const k = c.hazard && HAZ_IMG[c.hazard]
+  return k && hazArtOk[k] ? k : undefined
+}
+function hazImgReady(c: HexCell): boolean {
+  return !!hazArtUrl(c)
+}
+
+onMounted(() => {
+  for (const url of Object.values(HAZ_IMG)) probe(url)
 })
+// 皮肤按需预探测：棋盘换布局（副本切换 / 地形被消耗重排）时补探新皮肤
+watch(
+  () => (G.value?.cells ?? []).map((c) => c.hazardSkin ?? '').join('|'),
+  () => {
+    for (const c of G.value?.cells ?? []) if (c.hazardSkin) probe(skinUrl(c.hazardSkin))
+  },
+  { immediate: true }
+)
 // 进入战斗：先播 combatEnter 独白（X-26），承接探索/抉择，避免「突兀落子」
 onMounted(() => {
   queueBeat('combatEnter', COMBAT_VOICE.combatEnter)
@@ -431,7 +469,7 @@ function useHealItem() {
       class="absolute inset-0 bg-cover bg-center"
       :style="{ backgroundImage: `url(${stageBg})`, filter: 'brightness(.32) saturate(.7)' }"
     />
-    <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/85" />
+    <div class="absolute inset-0 bg-gradient-to-b from-scrim-strong via-scrim-panel to-scrim-strong" />
 
     <div class="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col gap-3 px-4 py-4">
       <!-- 顶栏 -->
@@ -450,7 +488,7 @@ function useHealItem() {
             :class="
               G.autoAlly
                 ? 'border-jade/60 bg-jade/15 text-jade hover:bg-jade/25'
-                : 'border-white/20 text-bone/55 hover:border-white/40'
+                : 'border-faint text-bone/55 hover:border-soft'
             "
             @click="ctrl.setAutoAlly(!G.autoAlly)"
           >
@@ -465,7 +503,7 @@ function useHealItem() {
           </button>
           <button
             v-if="G.kind === '副本' && !G.over"
-            class="rounded border border-white/20 px-3 py-1.5 text-xs text-bone/60 transition hover:border-blood/60 hover:text-emberlit"
+            class="rounded border border-soft px-3 py-1.5 text-xs text-bone/60 transition hover:border-blood/60 hover:text-emberlit"
             title="保命脱离战场：损失生命，主线奖励按四成折算，且无支线剧情"
             @click="askRetreat"
           >
@@ -483,7 +521,7 @@ function useHealItem() {
 
       <div class="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-[1fr_260px]">
         <!-- 棋盘 -->
-        <div class="relative flex flex-col rounded-lg border border-white/10 bg-black/40 p-2">
+        <div class="relative flex flex-col rounded-lg border border-faint bg-scrim-panel p-2">
           <div ref="boardEl" class="relative w-full" :style="{ aspectRatio: `${bounds.w} / ${bounds.h}` }">
             <svg :viewBox="viewBox" class="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet">
             <g v-for="c in G.cells" :key="`c${c.q},${c.r}`" :transform="`translate(${px(c.q, c.r).x},${px(c.q, c.r).y})`">
@@ -494,11 +532,12 @@ function useHealItem() {
                 class="cursor-pointer transition-colors"
                 @click="onCellClick(c)"
               />
-              <!-- 地形图标：优先用美工图片（public/assets/hazards/{kind}.png），缺失/加载失败自动回退 SVG 矢量图标（避免 emoji 黑块问题） -->
+              <!-- 地形图标（A-PROPSKIN 三级回退）：副本专属皮肤 {skin}.png →
+                   通用 {kind}.png → SVG 矢量兜底（避免 emoji 黑块问题） -->
               <g v-if="c.hazard" class="pointer-events-none select-none">
                 <image
-                  v-if="hazImgReady(c.hazard)"
-                  :href="HAZ_IMG[c.hazard]"
+                  v-if="hazImgReady(c)"
+                  :href="hazArtUrl(c)"
                   x="-16"
                   y="-16"
                   width="32"
@@ -507,18 +546,18 @@ function useHealItem() {
                 />
                 <template v-else>
                   <g v-if="c.hazard === 'fire'">
-                    <path d="M0,-10 C5,-3 4,4 1,5 C6,6 6,11 0,11 C-6,11 -5,6 -1,5 C-4,4 -5,-3 0,-10 Z" :fill="HAZ_COLOR.fire" stroke="#ffd0a0" stroke-width="0.9" />
+                    <path d="M0,-10 C5,-3 4,4 1,5 C6,6 6,11 0,11 C-6,11 -5,6 -1,5 C-4,4 -5,-3 0,-10 Z" :style="{ fill: HAZ_COLOR.fire, stroke: HAZ_EDGE.fire }" stroke-width="0.9" />
                   </g>
                   <g v-else-if="c.hazard === 'barrel'">
-                    <rect x="-6" y="-9" width="12" height="18" rx="2.5" :fill="HAZ_COLOR.barrel" stroke="#ffe6b0" stroke-width="1" />
-                    <line x1="-6" y1="-3.5" x2="6" y2="-3.5" stroke="#ffe6b0" stroke-width="1" />
-                    <line x1="-6" y1="3.5" x2="6" y2="3.5" stroke="#ffe6b0" stroke-width="1" />
+                    <rect x="-6" y="-9" width="12" height="18" rx="2.5" :style="{ fill: HAZ_COLOR.barrel, stroke: HAZ_EDGE.barrel }" stroke-width="1" />
+                    <line x1="-6" y1="-3.5" x2="6" y2="-3.5" :style="{ stroke: HAZ_EDGE.barrel }" stroke-width="1" />
+                    <line x1="-6" y1="3.5" x2="6" y2="3.5" :style="{ stroke: HAZ_EDGE.barrel }" stroke-width="1" />
                   </g>
                   <g v-else-if="c.hazard === 'acid'">
-                    <path d="M0,-10 C5,-2 4,5 0,10 C-4,5 -5,-2 0,-10 Z" :fill="HAZ_COLOR.acid" stroke="#d6ffb0" stroke-width="0.9" />
+                    <path d="M0,-10 C5,-2 4,5 0,10 C-4,5 -5,-2 0,-10 Z" :style="{ fill: HAZ_COLOR.acid, stroke: HAZ_EDGE.acid }" stroke-width="0.9" />
                   </g>
                   <g v-else>
-                    <path d="M0,-10 L7,-7 V2 C7,7 0,11 0,11 C0,11 -7,7 -7,2 V-7 Z" :fill="HAZ_COLOR.cover" stroke="#cfeaff" stroke-width="0.9" />
+                    <path d="M0,-10 L7,-7 V2 C7,7 0,11 0,11 C0,11 -7,7 -7,2 V-7 Z" :style="{ fill: HAZ_COLOR.cover, stroke: HAZ_EDGE.cover }" stroke-width="0.9" />
                   </g>
                 </template>
               </g>
@@ -536,10 +575,10 @@ function useHealItem() {
                 r="25"
                 :class="
                   u.faction === 'enemy'
-                    ? 'fill-[rgba(70,10,12,.9)] stroke-blood'
+                    ? 'fill-[rgb(var(--rgb-blooddeep) / .9)] stroke-blood'
                     : u.faction === 'player'
-                      ? 'fill-[rgba(12,30,46,.9)] stroke-frost'
-                      : 'fill-[rgba(20,28,20,.9)] stroke-emerald-400/70'
+                      ? 'fill-[color-mix(in srgb, var(--color-frost) 20%, rgb(var(--rgb-void) / .9))] stroke-frost'
+                      : 'fill-[color-mix(in srgb, var(--color-jade) 14%, rgb(var(--rgb-void) / .9))] stroke-emerald-400/70'
                 "
                 :stroke-width="G.selected === u.id ? 3.5 : 2"
               />
@@ -556,7 +595,7 @@ function useHealItem() {
                 :style="{ filter: u.demon || u.clone || u.team ? 'hue-rotate(-30deg) saturate(1.5) brightness(.8)' : 'none' }"
               />
               <!-- 血条 -->
-              <rect x="-24" y="27" width="48" height="5" rx="2" class="fill-black/70" />
+              <rect x="-24" y="27" width="48" height="5" rx="2" class="fill-scrim-strong" />
               <rect
                 x="-24"
                 y="27"
@@ -589,15 +628,16 @@ function useHealItem() {
             class="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-2"
           >
             <span
-              class="rounded-full bg-black/75 px-4 py-1.5 text-center text-[11px] text-bone/85 ring-1 ring-frost/30"
+              class="rounded-full bg-scrim-strong px-4 py-1.5 text-center text-[11px] text-bone/85 ring-1 ring-frost/30"
             >
               点击你的单位（青/绿圈）以选中 → 在下方技能条选择技能 → 点橙色格出手
             </span>
           </div>
 
           <!-- 常驻技能条：选中单位后显示技能，未选中时给出引导 -->
+          <!-- A-16 #5：移动态退化为「底部横向滚动一行」，避免换行把棋盘顶出视口 -->
           <div
-            class="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-black/60 px-3 py-2 ring-1 ring-white/15"
+            class="skill-rail mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-scrim px-3 py-2 ring-1 ring-soft"
           >
             <template v-if="selectedUnit">
               <span class="text-[11px] font-bold text-bone">{{ selectedUnit.name }}</span>
@@ -610,8 +650,8 @@ function useHealItem() {
                   selectedAbility === ab.id
                     ? 'border-ember bg-ember/30 text-emberlit'
                     : selectedUnit.actedThisTurn
-                      ? 'border-white/10 text-bone/40'
-                      : 'border-white/15 text-bone hover:border-ember/70 hover:bg-ember/15'
+                      ? 'border-faint text-bone/40'
+                      : 'border-soft text-bone hover:border-ember/70 hover:bg-ember/15'
                 "
                 @click="pickAbility(ab.id)"
               >
@@ -636,14 +676,14 @@ function useHealItem() {
 
         <!-- 侧栏 -->
         <aside class="flex flex-col gap-3">
-          <div class="rounded-lg border border-white/10 bg-black/50 p-3">
+          <div class="rounded-lg border border-faint bg-scrim-dock p-3">
             <h3 class="mb-2 text-xs tracking-widest text-bone/60">选中单位</h3>
             <template v-if="selectedUnit">
               <div class="mb-2 flex items-center gap-2">
                 <img
                   v-if="selectedUnit.portrait"
                   :src="selectedUnit.portrait"
-                  class="h-10 w-10 rounded-full object-cover ring-1 ring-white/20"
+                  class="h-10 w-10 rounded-full object-cover ring-1 ring-soft"
                 />
                 <div>
                   <p class="text-sm font-bold text-bone">{{ selectedUnit.name }}</p>
@@ -665,7 +705,7 @@ function useHealItem() {
           <!-- 战斗道具（纳戒消耗品） -->
           <div
             v-if="selectedUnit && selectedUnit.faction !== 'enemy'"
-            class="rounded-lg border border-jade/40 bg-black/50 p-3"
+            class="rounded-lg border border-jade/40 bg-scrim-dock p-3"
           >
             <h3 class="mb-1.5 text-xs tracking-widest text-jade/80">纳戒 · 战斗道具</h3>
             <button
@@ -681,7 +721,7 @@ function useHealItem() {
             </p>
           </div>
 
-          <div class="rounded-lg border border-white/10 bg-black/50 p-3">
+          <div class="rounded-lg border border-faint bg-scrim-dock p-3">
             <h3 class="mb-1.5 text-xs tracking-widest text-bone/60">地形</h3>
             <ul class="space-y-0.5 text-[11px] text-bone/60">
               <li v-for="h in Object.values(HAZARDS)" :key="h.kind">
@@ -690,7 +730,7 @@ function useHealItem() {
             </ul>
           </div>
 
-          <div ref="logBox" class="max-h-48 flex-1 overflow-y-auto rounded-lg border border-white/10 bg-black/60 p-3">
+          <div ref="logBox" class="max-h-48 flex-1 overflow-y-auto rounded-lg border border-faint bg-scrim p-3">
             <p v-for="(l, i) in G.log" :key="i" class="mb-1 text-[11px] leading-relaxed text-bone/80">{{ l }}</p>
           </div>
         </aside>
@@ -704,7 +744,7 @@ function useHealItem() {
         <div class="gene-text relative flex flex-col items-center px-6 text-center">
           <span
             v-if="geneTier"
-            class="mb-3 rounded-full border border-emberlit/70 bg-black/60 px-3 py-0.5 text-[11px] tracking-[.35em] text-emberlit"
+            class="mb-3 rounded-full border border-emberlit/70 bg-scrim px-3 py-0.5 text-[11px] tracking-[.35em] text-emberlit"
             >第 {{ geneTier }} 阶 · 解放</span
           >
           <p class="whitespace-pre-line text-2xl font-black leading-relaxed tracking-[.18em] text-emberlit">
@@ -725,10 +765,10 @@ function useHealItem() {
     <transition name="fade">
       <div
         v-if="retreatAsk"
-        class="absolute inset-0 z-40 flex items-center justify-center bg-black/75 px-6"
+        class="absolute inset-0 z-40 flex items-center justify-center bg-scrim-strong px-6"
         @click.self="retreatAsk = false"
       >
-        <div class="w-full max-w-md rounded-xl border border-blood/50 bg-ash/95 p-5 shadow-panel">
+        <div class="w-full max-w-md rounded-card border border-blood/50 bg-ash/95 p-5 shadow-panel">
           <h3 class="mb-2 font-display text-lg tracking-widest text-emberlit">确认撤退？</h3>
           <p class="mb-4 text-xs leading-relaxed text-bone/75">
             你将扔下未竟的杀戮转身逃开：立即损失约三成生命，主线奖励按<span class="text-emberlit"
@@ -745,7 +785,7 @@ function useHealItem() {
 
     <!-- 结束遮罩 -->
     <transition name="fade">
-      <div v-if="G.over" class="absolute inset-0 z-40 flex items-center justify-center bg-black/70">
+      <div v-if="G.over" class="absolute inset-0 z-40 flex items-center justify-center bg-scrim-strong">
         <p class="text-3xl font-black tracking-[.4em]" :class="G.outcome === 'survive' ? 'text-emberlit' : 'text-blood'">
           {{ G.outcome === 'survive' ? '战斗胜利' : G.outcome === 'erased' ? '抹 杀' : '败 北' }}
         </p>
@@ -759,11 +799,11 @@ function useHealItem() {
         class="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-3"
       >
         <div
-          class="pointer-events-auto relative w-full max-w-3xl overflow-hidden rounded-xl border border-ember/40 bg-ash/95 shadow-panel"
+          class="pointer-events-auto relative w-full max-w-3xl overflow-hidden rounded-card border border-ember/40 bg-ash/95 shadow-panel"
           style="max-height: 46vh"
         >
           <button
-            class="absolute right-2 top-2 z-10 rounded border border-white/15 px-2 py-0.5 text-[10px] text-bone/55 transition hover:border-blood/60 hover:text-emberlit"
+            class="absolute right-2 top-2 z-10 rounded border border-soft px-2 py-0.5 text-[10px] text-bone/55 transition hover:border-blood/60 hover:text-emberlit"
             title="一键关闭本场战斗演出（不影响战斗结算）"
             @click="skipAllVoice"
           >
@@ -777,8 +817,27 @@ function useHealItem() {
 </template>
 
 <style scoped>
+/* A-16 #5：移动态技能条不换行、横向滚动；技能格与撤退/结束回合按钮吃到 44px touch */
+@media (max-width: 639px) {
+  .skill-rail {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .skill-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .skill-rail > * {
+    flex: none;
+  }
+  .skill-btn {
+    min-height: var(--touch-min);
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
 .gene-text {
-  text-shadow: 0 0 18px rgba(214, 90, 60, 0.9), 0 0 42px rgba(139, 26, 26, 0.7);
+  text-shadow: 0 0 18px rgb(var(--rgb-emberlit) / 0.9), 0 0 42px rgb(var(--rgb-blood) / 0.7);
   animation: gene-pulse 0.7s ease-in-out infinite alternate;
 }
 @keyframes gene-pulse {
@@ -798,19 +857,19 @@ function useHealItem() {
 @keyframes gene-strobe {
   0% {
     opacity: 0;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgb(var(--rgb-bone) / 0.85);
   }
   12% {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgb(var(--rgb-bone) / 0.85);
   }
   55% {
     opacity: 1;
-    background: rgba(139, 26, 26, 0.3);
+    background: rgb(var(--rgb-blood) / 0.3);
   }
   100% {
     opacity: 0.6;
-    background: rgba(139, 26, 26, 0.3);
+    background: rgb(var(--rgb-blood) / 0.3);
   }
 }
 .fade-enter-active,
@@ -823,7 +882,7 @@ function useHealItem() {
 }
 /* 心魔失控：全屏一闪即收的紫罗兰频闪，强化「黑暗接管手臂」的瞬间（与基因锁爆发血色频闪对仗） */
 .unrest-strobe {
-  background: radial-gradient(circle at center, rgba(167, 139, 250, 0.18) 0%, rgba(124, 29, 77, 0.42) 75%, rgba(40, 10, 40, 0.6) 100%);
+  background: radial-gradient(circle at center, rgb(var(--rgb-psilit) / 0.18) 0%, color-mix(in srgb, var(--color-psi) 42%, rgb(var(--rgb-blood) / 0.42)) 75%, color-mix(in srgb, var(--color-psi) 16%, rgb(var(--rgb-void) / 0.6)) 100%);
   animation: unrest-strobe 0.5s ease-out forwards;
 }
 @keyframes unrest-strobe {
@@ -838,6 +897,6 @@ function useHealItem() {
   }
 }
 .skill-btn:not(:disabled):hover {
-  box-shadow: 0 0 12px rgba(214, 90, 60, 0.45);
+  box-shadow: 0 0 12px rgb(var(--rgb-emberlit) / 0.45);
 }
 </style>

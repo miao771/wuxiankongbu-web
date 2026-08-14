@@ -13,21 +13,21 @@ const META: Record<string, { title: string; sub: string; tone: string; icon: str
       sub: 'MISSION CLEARED',
       tone: 'text-jade',
       icon: '✧',
-      glow: '0 0 42px rgba(63,185,138,.45)'
+      glow: '0 0 42px rgb(var(--rgb-jade) / .45)'
     },
     dead: {
       title: '你已阵亡',
       sub: 'YOU HAVE FALLEN',
       tone: 'text-emberlit',
       icon: '✖',
-      glow: '0 0 42px rgba(192,57,43,.5)'
+      glow: '0 0 42px rgb(var(--rgb-ember) / .5)'
     },
     erased: {
       title: '抹 杀',
       sub: 'ERASED',
       tone: 'text-blood',
       icon: '☠',
-      glow: '0 0 52px rgba(139,26,26,.75)'
+      glow: '0 0 52px rgb(var(--rgb-blood) / .75)'
     }
   }
 const meta = computed(() => (result.value ? META[result.value.outcome] : undefined))
@@ -38,20 +38,20 @@ const meta = computed(() => (result.value ? META[result.value.outcome] : undefin
   <div v-if="isInterrupt" class="panel relative overflow-hidden px-6 py-10">
     <div
       class="pointer-events-none absolute left-1/2 top-0 h-72 w-[560px] -translate-x-1/2 -translate-y-1/3 rounded-full opacity-60"
-      :style="{ background: 'radial-gradient(circle, rgba(90,169,214,.28) 0%, transparent 68%)' }"
+      :style="{ background: 'radial-gradient(circle, rgb(var(--rgb-frost) / .28) 0%, transparent 68%)' }"
     ></div>
 
     <div class="relative">
       <div class="text-center">
         <div
           class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 border-frost/50 text-2xl text-frost"
-          :style="{ boxShadow: '0 0 42px rgba(90,169,214,.45)' }"
+          :style="{ boxShadow: '0 0 42px rgb(var(--rgb-frost) / .45)' }"
         >
           ⏸
         </div>
         <h2
           class="font-display text-3xl font-semibold tracking-[0.2em] text-frost"
-          :style="{ textShadow: '0 0 42px rgba(90,169,214,.45)' }"
+          :style="{ textShadow: '0 0 42px rgb(var(--rgb-frost) / .45)' }"
         >
           记录中断
         </h2>
@@ -86,8 +86,8 @@ const meta = computed(() => (result.value ? META[result.value.outcome] : undefin
       :style="{
         background:
           result?.outcome === 'survive'
-            ? 'radial-gradient(circle, rgba(63,185,138,.28) 0%, transparent 68%)'
-            : 'radial-gradient(circle, rgba(139,26,26,.38) 0%, transparent 68%)'
+            ? 'radial-gradient(circle, rgb(var(--rgb-jade) / .28) 0%, transparent 68%)'
+            : 'radial-gradient(circle, rgb(var(--rgb-blood) / .38) 0%, transparent 68%)'
       }"
     ></div>
 

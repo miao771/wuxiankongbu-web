@@ -266,6 +266,9 @@ function buildInitialState(opts: CombatSetup): HexCombatState {
     if (cell) {
       cell.hazard = h.kind
       cell.hazardPower = HAZARDS[h.kind].power
+      // A-PROPSKIN：副本专属皮肤只随布局注入外观 id，机制仍取 HAZARDS[kind]
+      const skin = (h as { skin?: string }).skin
+      if (skin) cell.hazardSkin = skin
     }
   }
   // 战前布置·借地形：在敌方半场额外埋设爆炸桶

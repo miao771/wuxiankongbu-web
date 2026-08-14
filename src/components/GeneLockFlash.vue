@@ -11,12 +11,12 @@ const level = computed(() => game.player.geneLock)
   <transition name="gene">
     <div v-if="text" class="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden">
       <!-- 底幕 -->
-      <div class="absolute inset-0 bg-black/88" style="animation: flicker 0.4s infinite"></div>
+      <div class="absolute inset-0 bg-scrim-strong" style="animation: flicker 0.4s infinite"></div>
       <!-- 血色爆闪 -->
       <div
         class="pointer-events-none absolute left-1/2 top-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style="
-          background: radial-gradient(circle, rgba(192, 57, 43, 0.55) 0%, transparent 62%);
+          background: radial-gradient(circle, rgb(var(--rgb-ember) / 0.55) 0%, transparent 62%);
           animation: geneBurst 1.6s ease-out infinite;
         "
       ></div>
@@ -43,13 +43,13 @@ const level = computed(() => game.player.geneLock)
             v-for="i in 5"
             :key="i"
             class="block h-1.5 w-8 rounded-full"
-            :class="i <= level ? 'bg-ember shadow-ember' : 'bg-white/10'"
+            :class="i <= level ? 'bg-ember shadow-ember' : 'bg-indicator-off'"
           ></i>
         </div>
 
         <div
           class="font-display text-4xl font-semibold tracking-[0.14em] text-ember"
-          style="animation: bloodPulse 1.2s infinite; text-shadow: 0 0 34px rgba(192, 57, 43, 0.85)"
+          style="animation: bloodPulse 1.2s infinite; text-shadow: 0 0 34px rgb(var(--rgb-ember) / 0.85)"
         >
           基因锁突破
         </div>

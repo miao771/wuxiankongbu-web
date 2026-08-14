@@ -18,14 +18,14 @@ const aliveCount = computed(() => members.value.filter((m) => m.alive).length)
       <div
         v-for="m in members"
         :key="m.id"
-        class="lift relative overflow-hidden rounded-xl border p-3"
-        :class="m.alive ? 'border-rust/70' : 'border-white/5 opacity-40 grayscale'"
-        style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.34), rgba(13, 11, 16, 0.5))"
+        class="lift relative overflow-hidden rounded-card border p-3"
+        :class="m.alive ? 'border-rust/70' : 'border-faint opacity-40 grayscale'"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.34), rgb(var(--rgb-ash) / 0.5))"
       >
         <div class="flex items-center gap-3">
           <div class="relative shrink-0">
             <div
-              class="h-12 w-12 overflow-hidden rounded-full border-2 border-rustlit/60 bg-black/50"
+              class="h-12 w-12 overflow-hidden rounded-full border-2 border-rustlit/60 bg-scrim-dock"
               :class="m.alive ? 'portrait-idle' : ''"
             >
               <img v-if="m.avatar" :src="m.avatar" alt="" class="h-full w-full object-cover" />
@@ -33,7 +33,7 @@ const aliveCount = computed(() => members.value.filter((m) => m.alive).length)
             </div>
             <span
               v-if="!m.alive"
-              class="absolute inset-0 flex items-center justify-center rounded-full bg-black/70 text-sm text-blood"
+              class="absolute inset-0 flex items-center justify-center rounded-full bg-scrim-strong text-sm text-blood"
               >✖</span
             >
           </div>
@@ -69,7 +69,7 @@ const aliveCount = computed(() => members.value.filter((m) => m.alive).length)
       </div>
     </div>
 
-    <p v-else class="rounded-xl border border-dashed border-bone/15 px-3 py-6 text-center text-xs leading-relaxed text-bone/45">
+    <p v-else class="rounded-card border border-dashed border-bone/15 px-3 py-6 text-center text-xs leading-relaxed text-bone/45">
       你尚是<b class="text-emberlit">孤身一人</b>。<br />主神空间中无人与你同行——去副本里结识并收编同伴吧。
     </p>
   </div>

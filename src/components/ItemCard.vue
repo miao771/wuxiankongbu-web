@@ -32,8 +32,8 @@ watch(
 
 <template>
   <div
-    class="lift rounded-xl border border-rust/70 p-3"
-    style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.34), rgba(13, 11, 16, 0.5))"
+    class="lift rounded-card border border-rust/70 p-3"
+    style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.34), rgb(var(--rgb-ash) / 0.5))"
   >
     <div class="flex items-start gap-3">
       <img
@@ -45,7 +45,7 @@ watch(
       />
       <div
         v-else
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-rust/50 bg-black/30 font-display text-lg text-bone/60"
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-rust/50 bg-scrim-panel font-display text-lg text-bone/60"
       >
         {{ def.name.charAt(0) }}
       </div>

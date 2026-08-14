@@ -20,7 +20,7 @@ function costOf(m: Companion): number {
     <h3 class="panel-hd">主神修复舱</h3>
 
     <!-- 自身修复：回主神自动满血（免费） -->
-    <div class="mb-4 rounded-xl border border-jade/40 bg-jade/5 p-3">
+    <div class="mb-4 rounded-card border border-jade/40 bg-jade/5 p-3">
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="text-sm font-medium text-jade">自身修复</div>

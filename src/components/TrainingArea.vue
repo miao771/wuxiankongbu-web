@@ -30,8 +30,8 @@ const TONE: Record<AttrKey, { bar: string; text: string }> = {
       <div
         v-for="k in attrKeys"
         :key="k"
-        class="rounded-xl border border-rust/60 px-3 py-2.5"
-        style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.4), rgba(13, 11, 16, 0.45))"
+        class="rounded-card border border-rust/60 px-3 py-2.5"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.4), rgb(var(--rgb-ash) / 0.45))"
       >
         <div class="flex items-center gap-3">
           <span class="text-sm text-bone/80">{{ ATTR_LABELS[k] }}</span>

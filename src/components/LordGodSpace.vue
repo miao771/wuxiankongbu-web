@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { usePlayerStore } from '../stores/player'
 import { useSquadStore } from '../stores/squad'
 import { useSettingsStore } from '../stores/settings'
+import { useViewport } from '../composables/useUi'
 import { OUTPOST_BATTLE } from '../data/balance'
 import { startAmbience, stopAmbience, LORD_ROOM_ZONE } from '../game/audio'
 import ExchangeCenter from './ExchangeCenter.vue'
@@ -26,6 +27,8 @@ import { sfx } from '../game/audio'
 
 const game = usePlayerStore()
 const settings = useSettingsStore()
+// A-16：移动态导航/返回键切换（<640px）
+const { isMobile } = useViewport()
 const { t } = useI18n()
 type Room = 'square' | 'exchange' | 'room' | 'squad' | 'rooms' | 'bag' | 'bar' | 'other' | 'board' | 'train' | 'forge' | 'repair'
 const room = ref<Room>('square')
@@ -158,8 +161,9 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
 
 <template>
   <div class="grid gap-4 lg:grid-cols-[214px_1fr]">
-    <!-- ================= 左：区域导航 ================= -->
-    <aside class="panel self-start p-3 lg:sticky lg:top-4">
+    <!-- ================= 左：区域导航 =================
+         A-16 #6：移动态进入次级房间时导航整体让位（内容全屏），改由内容区顶部「返回广场」回退 -->
+    <aside v-if="!isMobile || room === 'square'" class="panel self-start p-3 lg:sticky lg:top-4">
       <div class="mb-3 flex items-center gap-2 px-1">
         <span class="relative flex h-2 w-2">
           <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-psi opacity-70"></span>
@@ -173,7 +177,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
           v-for="n in nav"
           :key="n.id"
           @click="room = n.id"
-          class="group relative block w-full overflow-hidden rounded-lg px-3 py-2 text-left text-sm transition-all duration-200"
+          class="tap group relative block w-full overflow-hidden rounded-lg px-3 py-2 text-left text-sm transition-all duration-200"
           :class="
             room === n.id
               ? 'text-bone shadow-ember'
@@ -181,7 +185,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
           "
           :style="
             room === n.id
-              ? 'background:linear-gradient(90deg,rgba(192,57,43,.85),rgba(74,12,12,.55))'
+              ? 'background:linear-gradient(90deg,rgb(var(--rgb-ember) / .85),rgb(var(--rgb-blooddeep) / .55))'
               : ''
           "
         >
@@ -212,6 +216,14 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
 
     <!-- ================= 右：内容区 ================= -->
     <div>
+      <!-- A-16 #6：移动态次级页返回键常驻左上 -->
+      <button
+        v-if="isMobile && room !== 'square'"
+        class="tap mb-3 flex items-center gap-1.5 rounded-btn border border-soft px-3 text-xs text-bone/70 transition hover:border-ember/60 hover:text-emberlit"
+        @click="room = 'square'"
+      >
+        ◂ 返回广场
+      </button>
       <!-- ---------- 广场 ---------- -->
       <div v-if="room === 'square'" class="space-y-4">
         <!-- 主神光球 -->
@@ -219,7 +231,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
           <div class="pointer-events-none absolute inset-0 opacity-60">
             <div
               class="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-              style="background: radial-gradient(circle, rgba(122,92,208,.30) 0%, transparent 62%)"
+              style="background: radial-gradient(circle, rgb(var(--rgb-psi) / .30) 0%, transparent 62%)"
             ></div>
           </div>
 
@@ -229,7 +241,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
               <div
                 class="absolute inset-0 rounded-full animate-spinSlow"
                 style="
-                  background: conic-gradient(from 0deg, transparent, rgba(183,156,240,.75), transparent 55%);
+                  background: conic-gradient(from 0deg, transparent, rgb(var(--rgb-psilit) / .75), transparent 55%);
                   mask: radial-gradient(circle, transparent 60%, #000 62%);
                   -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%);
                 "
@@ -237,7 +249,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
               <div
                 class="absolute inset-2 rounded-full animate-spinRev"
                 style="
-                  background: conic-gradient(from 180deg, transparent, rgba(227,93,67,.55), transparent 50%);
+                  background: conic-gradient(from 180deg, transparent, rgb(var(--rgb-emberlit) / .55), transparent 50%);
                   mask: radial-gradient(circle, transparent 66%, #000 68%);
                   -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%);
                 "
@@ -245,8 +257,8 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
               <div
                 class="absolute inset-[22%] rounded-full animate-pulseGlow"
                 style="
-                  background: radial-gradient(circle at 38% 34%, #ffffff 0%, #cfc0ff 22%, #7a5cd0 58%, #2a1a52 100%);
-                  box-shadow: 0 0 46px rgba(122,92,208,.85), inset 0 0 22px rgba(255,255,255,.5);
+                  background: radial-gradient(circle at 38% 34%, var(--color-bone) 0%, color-mix(in srgb, var(--color-psilit) 55%, var(--color-bone)) 22%, var(--color-psi) 58%, color-mix(in srgb, var(--color-psi) 32%, var(--color-void)) 100%);
+                  box-shadow: 0 0 46px rgb(var(--rgb-psi) / .85), inset 0 0 22px rgb(var(--rgb-bone) / .5);
                 "
               ></div>
             </div>
@@ -279,16 +291,16 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
               <h3 class="panel-hd">{{ t('hub.dropTitle') }}</h3>
               <div
                 v-if="assigned"
-                class="lift group relative overflow-hidden rounded-xl border border-rust/70"
+                class="lift group relative overflow-hidden rounded-card border border-rust/70"
               >
                 <!-- 封面 -->
                 <div
                   class="h-28 w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                  :style="assigned.bg ? { backgroundImage: `url(${assigned.bg})` } : { background: '#1a1218' }"
+                  :style="assigned.bg ? { backgroundImage: `url(${assigned.bg})` } : { background: 'color-mix(in srgb, var(--color-coal) 78%, var(--color-rust))' }"
                 ></div>
                 <div
                   class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(180deg, rgba(13,11,16,.15) 0%, rgba(13,11,16,.82) 62%, #0d0b10 100%)"
+                  style="background: linear-gradient(180deg, rgb(var(--rgb-ash) / .15) 0%, rgb(var(--rgb-ash) / .82) 62%, var(--color-ash) 100%)"
                 ></div>
 
                 <div class="relative -mt-12 p-3">
@@ -428,11 +440,11 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   width: 132px;
   height: 132px;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #ffffff 0%, #d8caf7 18%, #7a5cd0 52%, #2c1d5c 100%);
+  background: radial-gradient(circle at 38% 34%, var(--color-bone) 0%, color-mix(in srgb, var(--color-psilit) 45%, var(--color-bone)) 18%, var(--color-psi) 52%, color-mix(in srgb, var(--color-psi) 36%, var(--color-void)) 100%);
   box-shadow:
-    0 0 34px 8px rgba(183, 156, 240, 0.75),
-    0 0 90px 20px rgba(122, 92, 208, 0.55),
-    inset -10px -12px 30px rgba(20, 10, 45, 0.7);
+    0 0 34px 8px rgb(var(--rgb-psilit) / 0.75),
+    0 0 90px 20px rgb(var(--rgb-psi) / 0.55),
+    inset -10px -12px 30px color-mix(in srgb, var(--color-psi) 18%, rgb(var(--rgb-void) / 0.7));
   animation: dcOrbPulse 2.4s ease-in-out infinite;
 }
 .dc-orb-halo {
@@ -440,7 +452,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(122, 92, 208, 0.3) 0%, transparent 62%);
+  background: radial-gradient(circle, rgb(var(--rgb-psi) / 0.3) 0%, transparent 62%);
   animation: dcHaloPulse 2.4s ease-in-out infinite;
   pointer-events: none;
 }
@@ -459,26 +471,26 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   font-family: 'Noto Serif SC', serif;
   font-size: clamp(15px, 3vw, 22px);
   letter-spacing: 0.12em;
-  color: #b79cf0;
-  text-shadow: 0 0 16px rgba(122, 92, 208, 0.6);
+  color: var(--color-psilit);
+  text-shadow: 0 0 16px rgb(var(--rgb-psi) / 0.6);
   animation: dcCountGlow 2s ease-in-out infinite;
 }
 @keyframes dcCountGlow {
   0%, 100% { opacity: 0.78; }
-  50% { opacity: 1; text-shadow: 0 0 24px rgba(122, 92, 208, 0.9); }
+  50% { opacity: 1; text-shadow: 0 0 24px rgb(var(--rgb-psi) / 0.9); }
 }
 .dc-hint {
   position: absolute;
   bottom: 26px;
   font-size: 11px;
   letter-spacing: 0.28em;
-  color: rgba(232, 224, 232, 0.32);
+  color: rgb(var(--rgb-bone) / 0.32);
 }
 /* 切白 */
 .dc-white {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, #ffffff 0%, #eaf3ff 40%, #cfe0ff 100%);
+  background: radial-gradient(circle at center, var(--color-bone) 0%, color-mix(in srgb, var(--color-frost) 18%, var(--color-bone)) 40%, color-mix(in srgb, var(--color-frost) 32%, var(--color-bone)) 100%);
   animation: dcWhite 0.55s ease-out forwards;
 }
 @keyframes dcWhite { from { opacity: 0; } to { opacity: 1; } }
@@ -490,9 +502,9 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   display: flex;
   flex-direction: column;
   border-radius: 14px;
-  background: rgba(13, 11, 16, 0.92);
-  border: 1px solid rgba(122, 92, 208, 0.4);
-  box-shadow: 0 0 0 1px rgba(122, 92, 208, 0.18), 0 0 40px -8px rgba(122, 92, 208, 0.6);
+  background: rgb(var(--rgb-ash) / 0.92);
+  border: 1px solid rgb(var(--rgb-psi) / 0.4);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-psi) / 0.18), 0 0 40px -8px rgb(var(--rgb-psi) / 0.6);
   overflow: hidden;
   cursor: default;
 }
@@ -503,14 +515,14 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   padding: 6px 14px;
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: rgba(232, 224, 232, 0.6);
-  border: 1px solid rgba(232, 224, 232, 0.24);
+  color: rgb(var(--rgb-bone) / 0.6);
+  border: 1px solid rgb(var(--rgb-bone) / 0.24);
   border-radius: 8px;
-  background: rgba(13, 11, 16, 0.6);
+  background: rgb(var(--rgb-ash) / 0.6);
   cursor: pointer;
   transition: all 0.2s ease;
 }
-.dc-skip:hover { color: #e8e0e8; border-color: rgba(232, 224, 232, 0.5); }
+.dc-skip:hover { color: var(--color-bone); border-color: rgb(var(--rgb-bone) / 0.5); }
 /* 覆盖层淡入淡出 */
 .dc-fade-enter-active { transition: opacity 0.4s ease; }
 .dc-fade-leave-active { transition: opacity 0.35s ease; }
@@ -522,7 +534,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   user-select: none;
   margin-top: 2px;
   padding: 16px 4px 8px;
-  border-top: 1px dashed rgba(183, 156, 240, 0.14);
+  border-top: 1px dashed rgb(var(--rgb-psilit) / 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -539,7 +551,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   width: 15px;
   height: 38px;
   border-radius: 8px 8px 5px 5px;
-  background: linear-gradient(180deg, rgba(183, 156, 240, 0.30), rgba(122, 92, 208, 0.08));
+  background: linear-gradient(180deg, rgb(var(--rgb-psilit) / 0.30), rgb(var(--rgb-psi) / 0.08));
   opacity: 0.5;
   animation: silBob 4s ease-in-out infinite;
 }
@@ -552,7 +564,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: linear-gradient(180deg, rgba(183, 156, 240, 0.32), rgba(122, 92, 208, 0.10));
+  background: linear-gradient(180deg, rgb(var(--rgb-psilit) / 0.32), rgb(var(--rgb-psi) / 0.10));
 }
 @keyframes silBob {
   0%, 100% { transform: translateY(0); }
@@ -568,8 +580,8 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
   text-align: center;
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: rgba(232, 224, 232, 0.5);
-  text-shadow: 0 0 10px rgba(122, 92, 208, 0.25);
+  color: rgb(var(--rgb-bone) / 0.5);
+  text-shadow: 0 0 10px rgb(var(--rgb-psi) / 0.25);
   animation: rumorFloat 6s ease-in-out;
 }
 @keyframes rumorFloat {

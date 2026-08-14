@@ -67,8 +67,8 @@ const sideList = computed(() =>
     <!-- 重建清单（轮回后重建中洲队指引，S-11） -->
     <template v-if="showRebuild">
       <div
-        class="lift relative overflow-hidden rounded-xl border border-jade/70 p-4"
-        style="background: linear-gradient(180deg, rgba(12, 36, 28, 0.4), rgba(13, 11, 16, 0.6))"
+        class="lift relative overflow-hidden rounded-card border border-jade/70 p-4"
+        style="background: linear-gradient(180deg, color-mix(in srgb, var(--color-jade) 16%, rgb(var(--rgb-void) / 0.4)), rgb(var(--rgb-ash) / 0.6))"
       >
         <div
           class="mb-2 inline-block rounded-md border border-jade/60 bg-jade/10 px-2 py-0.5 text-[11px] tracking-widest text-jade"
@@ -104,8 +104,8 @@ const sideList = computed(() =>
     <!-- 当前主神指派 -->
     <template v-if="assigned">
       <div
-        class="lift relative overflow-hidden rounded-xl border border-ember/70 p-4"
-        style="background: linear-gradient(180deg, rgba(74, 12, 12, 0.4), rgba(13, 11, 16, 0.6))"
+        class="lift relative overflow-hidden rounded-card border border-ember/70 p-4"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-blooddeep) / 0.4), rgb(var(--rgb-ash) / 0.6))"
       >
         <div
           class="mb-2 inline-block rounded-md border border-ember/60 bg-ember/10 px-2 py-0.5 text-[11px] tracking-widest text-emberlit"
@@ -147,7 +147,7 @@ const sideList = computed(() =>
       </div>
     </template>
 
-    <div v-else class="rounded-xl border border-jade/40 bg-jade/5 p-4 text-sm text-jade">
+    <div v-else class="rounded-card border border-jade/40 bg-jade/5 p-4 text-sm text-jade">
       所有主神指派副本均已完成。你已遍历轮回投放的每一部恐怖片——余下仅有重温，与无尽的团战。
     </div>
 
@@ -162,8 +162,8 @@ const sideList = computed(() =>
         <div
           v-for="s in sideList"
           :key="s.id"
-          class="lift relative overflow-hidden rounded-xl border border-psi/60 p-3"
-          style="background: linear-gradient(180deg, rgba(28, 18, 52, 0.4), rgba(13, 11, 16, 0.6))"
+          class="lift relative overflow-hidden rounded-card border border-psi/60 p-3"
+          style="background: linear-gradient(180deg, color-mix(in srgb, var(--color-psi) 20%, rgb(var(--rgb-void) / 0.4)), rgb(var(--rgb-ash) / 0.6))"
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">

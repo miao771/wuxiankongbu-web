@@ -251,6 +251,10 @@ export interface HexCell {
   hazard?: HazardKind
   // 地形效果强度（伤害/减益），由 hazards.ts 提供基准
   hazardPower?: number
+  /** A-PROPSKIN：副本专属道具皮肤 id（只改脸，不动机制）。
+   *  由 SCENARIO_HAZARDS[].skin 注入；渲染取图优先级
+   *  skin → kind → SVG 矢量兜底，缺图自动回退，零平衡风险。 */
+  hazardSkin?: string
 }
 
 export type Faction = 'player' | 'enemy' | 'ally'

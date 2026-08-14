@@ -28,7 +28,7 @@ function linesFor(m: Companion): DialogueLine[] {
       </p>
       <p
         v-if="!squad.members.length"
-        class="mt-3 rounded-xl border border-dashed border-white/10 p-6 text-center text-[12px] leading-relaxed text-bone/45"
+        class="mt-3 rounded-card border border-dashed border-faint p-6 text-center text-[12px] leading-relaxed text-bone/45"
       >
         长廊尽头一片漆黑，所有房门都还锁着。<br />
         <span class="text-emberlit/80">你是中洲队唯一的成员。</span>
@@ -38,12 +38,12 @@ function linesFor(m: Companion): DialogueLine[] {
         <div
           v-for="m in squad.members"
           :key="m.id"
-          class="lift cursor-pointer rounded-xl border p-3 transition-all"
+          class="lift cursor-pointer rounded-card border p-3 transition-all"
           :class="[
-            m.alive ? 'border-rust/70' : 'border-white/5 opacity-40 grayscale',
+            m.alive ? 'border-rust/70' : 'border-faint opacity-40 grayscale',
             openId === m.id ? '!border-ember/80 shadow-ember' : 'hover:border-ember/40'
           ]"
-          style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.34), rgba(13, 11, 16, 0.5))"
+          style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.34), rgb(var(--rgb-ash) / 0.5))"
           @click="openId = m.id"
         >
           <div class="flex items-center gap-3">

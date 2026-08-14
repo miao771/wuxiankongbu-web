@@ -155,8 +155,8 @@ function exitGame() {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 42%, rgba(54, 255, 140, 0.06), transparent 60%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.85));
+    radial-gradient(circle at 50% 42%, rgb(var(--rgb-neon) / 0.06), transparent 60%),
+    linear-gradient(180deg, rgb(var(--rgb-void) / 0.55), rgb(var(--rgb-void) / 0.85));
   pointer-events: none;
 }
 .menu-inner {
@@ -168,14 +168,14 @@ function exitGame() {
 .menu-title {
   font-size: clamp(40px, 9vw, 64px);
   letter-spacing: 0.18em;
-  color: #e8e0e8;
+  color: var(--color-bone);
 }
 .menu-sub {
   margin-top: 6px;
   font-family: 'Noto Serif SC', serif;
   letter-spacing: 0.5em;
   font-size: 13px;
-  color: rgba(54, 255, 140, 0.7);
+  color: rgb(var(--rgb-neon) / 0.7);
   text-indent: 0.5em;
 }
 .menu-buttons {
@@ -191,29 +191,29 @@ function exitGame() {
   padding: 14px 0;
   border-radius: 10px;
   cursor: pointer;
-  color: #e8e0e8;
-  background: rgba(13, 11, 16, 0.6);
-  border: 1px solid rgba(54, 255, 140, 0.28);
+  color: var(--color-bone);
+  background: rgb(var(--rgb-ash) / 0.6);
+  border: 1px solid rgb(var(--rgb-neon) / 0.28);
   transition: all 0.2s ease;
 }
 .menu-btn:hover:not(:disabled) {
-  background: rgba(54, 255, 140, 0.12);
-  border-color: rgba(54, 255, 140, 0.6);
-  box-shadow: 0 0 28px -6px rgba(54, 255, 140, 0.6);
+  background: rgb(var(--rgb-neon) / 0.12);
+  border-color: rgb(var(--rgb-neon) / 0.6);
+  box-shadow: 0 0 28px -6px rgb(var(--rgb-neon) / 0.6);
 }
 .menu-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 .menu-btn-primary {
-  color: #eaf6ee;
-  border-color: rgba(54, 255, 140, 0.7);
-  background: linear-gradient(180deg, rgba(54, 255, 140, 0.18), rgba(10, 40, 24, 0.4));
-  box-shadow: 0 0 30px -8px rgba(54, 255, 140, 0.7);
+  color: color-mix(in srgb, var(--color-neon) 12%, var(--color-bone));
+  border-color: rgb(var(--rgb-neon) / 0.7);
+  background: linear-gradient(180deg, rgb(var(--rgb-neon) / 0.18), color-mix(in srgb, var(--color-neon) 14%, rgb(var(--rgb-void) / 0.4)));
+  box-shadow: 0 0 30px -8px rgb(var(--rgb-neon) / 0.7);
 }
 .menu-btn-danger {
-  color: rgba(232, 224, 232, 0.7);
-  border-color: rgba(232, 224, 232, 0.18);
+  color: rgb(var(--rgb-bone) / 0.7);
+  border-color: rgb(var(--rgb-bone) / 0.18);
 }
 .menu-btn-hint {
   font-size: 12px;
@@ -224,7 +224,7 @@ function exitGame() {
   margin-top: 26px;
   font-size: 12px;
   letter-spacing: 0.2em;
-  color: rgba(232, 224, 232, 0.5);
+  color: rgb(var(--rgb-bone) / 0.5);
 }
 .menu-name {
   margin-top: 8px;
@@ -235,13 +235,13 @@ function exitGame() {
   letter-spacing: 0.1em;
   padding: 10px 0;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(54, 255, 140, 0.25);
-  color: #e8e0e8;
+  background: rgb(var(--rgb-void) / 0.5);
+  border: 1px solid rgb(var(--rgb-neon) / 0.25);
+  color: var(--color-bone);
   outline: none;
 }
 .menu-name:focus {
-  border-color: rgba(54, 255, 140, 0.6);
+  border-color: rgb(var(--rgb-neon) / 0.6);
 }
 
 /* 设置 / 退出 遮罩 */
@@ -252,7 +252,7 @@ function exitGame() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgb(var(--rgb-void) / 0.72);
   backdrop-filter: blur(3px);
 }
 .settings-panel {
@@ -264,14 +264,14 @@ function exitGame() {
   align-items: center;
   justify-content: space-between;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(232, 224, 232, 0.08);
+  border-bottom: 1px solid rgb(var(--rgb-bone) / 0.08);
 }
 .set-row-danger {
   border-bottom: none;
 }
 .set-label {
   font-size: 14px;
-  color: rgba(232, 224, 232, 0.8);
+  color: rgb(var(--rgb-bone) / 0.8);
   letter-spacing: 0.08em;
 }
 .set-seg {
@@ -283,15 +283,15 @@ function exitGame() {
   padding: 6px 14px;
   border-radius: 7px;
   cursor: pointer;
-  color: rgba(232, 224, 232, 0.65);
-  background: rgba(13, 11, 16, 0.6);
-  border: 1px solid rgba(54, 255, 140, 0.22);
+  color: rgb(var(--rgb-bone) / 0.65);
+  background: rgb(var(--rgb-ash) / 0.6);
+  border: 1px solid rgb(var(--rgb-neon) / 0.22);
   transition: all 0.18s ease;
 }
 .seg.on {
-  color: #eaf6ee;
-  border-color: rgba(54, 255, 140, 0.7);
-  background: rgba(54, 255, 140, 0.16);
+  color: color-mix(in srgb, var(--color-neon) 12%, var(--color-bone));
+  border-color: rgb(var(--rgb-neon) / 0.7);
+  background: rgb(var(--rgb-neon) / 0.16);
 }
 
 .exit-card {
@@ -299,26 +299,26 @@ function exitGame() {
   text-align: center;
   padding: 36px 28px;
   border-radius: 14px;
-  background: rgba(13, 11, 16, 0.9);
-  border: 1px solid rgba(54, 255, 140, 0.3);
+  background: rgb(var(--rgb-ash) / 0.9);
+  border: 1px solid rgb(var(--rgb-neon) / 0.3);
 }
 .exit-glyph {
   font-size: 40px;
-  color: rgba(54, 255, 140, 0.8);
-  text-shadow: 0 0 20px rgba(54, 255, 140, 0.6);
+  color: rgb(var(--rgb-neon) / 0.8);
+  text-shadow: 0 0 20px rgb(var(--rgb-neon) / 0.6);
 }
 .exit-title {
   margin-top: 10px;
   font-family: 'Noto Serif SC', serif;
   font-size: 26px;
   letter-spacing: 0.16em;
-  color: #e8e0e8;
+  color: var(--color-bone);
 }
 .exit-text {
   margin: 14px 0 22px;
   font-size: 13px;
   line-height: 1.7;
-  color: rgba(232, 224, 232, 0.6);
+  color: rgb(var(--rgb-bone) / 0.6);
 }
 
 .fade-enter-active,

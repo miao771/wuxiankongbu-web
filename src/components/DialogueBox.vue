@@ -119,7 +119,7 @@ watch(
   <div class="flex h-full flex-col">
     <div
       v-if="title"
-      class="flex items-center gap-2 border-b border-rust/70 px-4 py-2 font-display text-[11px] tracking-[0.24em] text-bone/40"
+      class="flex items-center gap-2 border-b border-rust/70 px-4 py-2 font-display text-[11px] tracking-wide text-bone/40"
     >
       <span class="h-1 w-1 rounded-full bg-ember shadow-ember"></span>{{ title }}
     </div>
@@ -151,7 +151,7 @@ watch(
         </div>
 
         <div
-          class="relative max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-panel"
+          class="relative max-w-[86%] rounded-card px-3.5 py-2.5 text-sm leading-relaxed shadow-panel sm:max-w-[78%]"
           :class="
             line.side === 'right'
               ? 'rounded-br-sm border border-blood/40 text-bone'
@@ -161,10 +161,10 @@ watch(
           "
           :style="
             line.side === 'right'
-              ? 'background:linear-gradient(180deg,rgba(139,26,26,.26),rgba(13,11,16,.72))'
+              ? 'background:linear-gradient(180deg,rgb(var(--rgb-blood) / .26),rgb(var(--rgb-ash) / .72))'
               : line.side === 'center'
-                ? 'background:linear-gradient(180deg,rgba(122,92,208,.18),rgba(13,11,16,.7))'
-                : 'background:linear-gradient(180deg,rgba(43,47,54,.5),rgba(13,11,16,.72))'
+                ? 'background:linear-gradient(180deg,rgb(var(--rgb-psi) / .18),rgb(var(--rgb-ash) / .7))'
+                : 'background:linear-gradient(180deg,rgb(var(--rgb-steel) / .5),rgb(var(--rgb-ash) / .72))'
           "
         >
           <div
@@ -173,7 +173,8 @@ watch(
           >
             {{ line.speaker }}
           </div>
-          <span
+          <!-- A-16：dialogue-text 让 <640px 自动升到 --fs-dialogue-m（17px），护住小屏阅读线 -->
+          <span class="dialogue-text"
             >{{ i === idx ? shown : line.text
             }}<span v-if="i === idx && typing" class="cursor-blink text-ember">▌</span></span
           >
@@ -183,7 +184,7 @@ watch(
 
     <button
       @click="advance"
-      class="group flex items-center justify-center gap-1.5 border-t border-rust/70 px-4 py-2.5 text-xs text-bone/45 transition hover:bg-steel/30 hover:text-bone/85"
+      class="tap group flex items-center justify-center gap-1.5 border-t border-rust/70 px-4 py-2.5 text-xs text-bone/45 transition hover:bg-steel/30 hover:text-bone/85"
     >
       {{ typing ? '点击跳过' : idx < safeLines.length - 1 ? '继续' : '完成' }}
       <span class="transition-transform group-hover:translate-x-0.5">▸</span>

@@ -28,7 +28,7 @@ const talkLines = computed(() => {
 
       <p
         v-if="!members.length"
-        class="rounded-xl border border-dashed border-white/10 p-5 text-center text-[12px] leading-relaxed text-bone/45"
+        class="rounded-card border border-dashed border-faint p-5 text-center text-[12px] leading-relaxed text-bone/45"
       >
         宿舍空着。<br />
         中洲队此刻<span class="text-emberlit/80">只有你一个人</span>——房门是主神按人头分配的，
@@ -39,12 +39,12 @@ const talkLines = computed(() => {
         <div
           v-for="m in members"
           :key="m.id"
-          class="lift rounded-xl border p-3 transition-all"
+          class="lift rounded-card border p-3 transition-all"
           :class="[
-            m.alive ? 'border-rust/70' : 'border-white/5 opacity-40 grayscale',
+            m.alive ? 'border-rust/70' : 'border-faint opacity-40 grayscale',
             active?.id === m.id ? '!border-ember/80 shadow-ember' : ''
           ]"
-          style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.34), rgba(13, 11, 16, 0.5))"
+          style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.34), rgb(var(--rgb-ash) / 0.5))"
         >
           <div class="flex items-center gap-3">
             <div

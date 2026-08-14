@@ -97,8 +97,8 @@ function openTalk(teamId: string) {
       <div
         v-for="t in OTHER_TEAMS"
         :key="t.id"
-        class="lift rounded-xl border border-rust/70 p-3"
-        style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.34), rgba(13, 11, 16, 0.5))"
+        class="lift rounded-card border border-rust/70 p-3"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.34), rgb(var(--rgb-ash) / 0.5))"
       >
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
@@ -130,7 +130,7 @@ function openTalk(teamId: string) {
           <div
             v-for="m in membersFor(t.id)"
             :key="m.id"
-            class="rounded-lg border border-rust/40 bg-black/20 px-2 py-1.5"
+            class="rounded-lg border border-rust/40 bg-scrim-panel px-2 py-1.5"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold text-bone/90">{{ m.name }}</span>
@@ -143,7 +143,7 @@ function openTalk(teamId: string) {
         </div>
         <div
           v-else
-          class="mt-2 space-y-1 rounded-lg border border-rust/40 bg-black/20 px-2 py-1.5 text-[11px] leading-relaxed"
+          class="mt-2 space-y-1 rounded-lg border border-rust/40 bg-scrim-panel px-2 py-1.5 text-[11px] leading-relaxed"
         >
           <div class="text-bone/45">仅存战力估算（见右侧读数）</div>
           <div class="text-bone/35">（不同盒子宇宙，情报不可得）</div>
@@ -168,12 +168,12 @@ function openTalk(teamId: string) {
     <!-- 跨队对峙台词弹层 -->
     <div
       v-if="dlgLines"
-      class="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
+      class="fixed inset-0 z-40 flex items-center justify-center bg-scrim-strong p-4"
       @click.self="dlgLines = null"
     >
       <div
-        class="lift w-full max-w-lg overflow-hidden rounded-2xl border border-rust/70 shadow-panel"
-        style="background: linear-gradient(180deg, rgba(43, 47, 54, 0.6), rgba(13, 11, 16, 0.92))"
+        class="lift w-full max-w-lg overflow-hidden rounded-card border border-rust/70 shadow-panel"
+        style="background: linear-gradient(180deg, rgb(var(--rgb-steel) / 0.6), rgb(var(--rgb-ash) / 0.92))"
       >
         <DialogueBox :lines="dlgLines" @finished="dlgLines = null" />
       </div>

@@ -8,11 +8,12 @@ import { usePlayerStore } from '../stores/player'
 const game = usePlayerStore()
 const ending = computed(() => game.ending)
 
+// A-TK-CONV：结局色调全部走 tokens.css（血=抹杀 / 霜=轮回 / 金=飞升 / 紫=真结局）
 const TONE: Record<string, { color: string; glow: string; icon: string; sub: string }> = {
-  bad: { color: '#8b1a1a', glow: 'rgba(139,26,26,.75)', icon: '☠', sub: 'ENDING · ERASURE' },
-  grey: { color: '#5aa9d6', glow: 'rgba(90,169,214,.55)', icon: '↻', sub: 'ENDING · GREY' },
-  good: { color: '#eccb63', glow: 'rgba(236,203,99,.55)', icon: '✦', sub: 'ENDING · ASCENT' },
-  true: { color: '#b79cf0', glow: 'rgba(183,156,240,.6)', icon: '❖', sub: 'ENDING · TRUE' }
+  bad: { color: 'var(--color-blood)', glow: 'rgb(var(--rgb-blood) / .75)', icon: '☠', sub: 'ENDING · ERASURE' },
+  grey: { color: 'var(--color-frost)', glow: 'rgb(var(--rgb-frost) / .55)', icon: '↻', sub: 'ENDING · GREY' },
+  good: { color: 'var(--color-goldlit)', glow: 'rgb(var(--rgb-goldlit) / .55)', icon: '✦', sub: 'ENDING · ASCENT' },
+  true: { color: 'var(--color-psilit)', glow: 'rgb(var(--rgb-psilit) / .6)', icon: '❖', sub: 'ENDING · TRUE' }
 }
 const tone = computed(() => TONE[ending.value?.def.tone ?? 'grey'] ?? TONE.grey)
 </script>
@@ -22,7 +23,7 @@ const tone = computed(() => TONE[ending.value?.def.tone ?? 'grey'] ?? TONE.grey)
     <div
       v-if="ending"
       class="fixed inset-0 z-[80] flex items-center justify-center px-4 py-8"
-      style="background: radial-gradient(circle at 50% 30%, rgba(13, 11, 16, 0.94), rgba(5, 4, 10, 0.985))"
+      style="background: radial-gradient(circle at 50% 30%, rgb(var(--rgb-ash) / 0.94), rgb(var(--rgb-void) / 0.985))"
     >
       <div class="panel relative w-full max-w-2xl overflow-hidden px-6 py-9">
         <div

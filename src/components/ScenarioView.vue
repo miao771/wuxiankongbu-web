@@ -123,12 +123,12 @@ function onStoryDone(outcome?: Outcome) {
       >
         <div
           class="absolute inset-0"
-          style="background: linear-gradient(180deg, rgba(13,11,16,.25) 0%, rgba(13,11,16,.78) 60%, #0d0b10 100%)"
+          style="background: linear-gradient(180deg, rgb(var(--rgb-ash) / .25) 0%, rgb(var(--rgb-ash) / .78) 60%, var(--color-ash) 100%)"
         ></div>
         <!-- 顶部危险条纹 -->
         <div
           class="absolute inset-x-0 top-0 h-[3px]"
-          style="background: linear-gradient(90deg, transparent, #8b1a1a 30%, #e35d43 50%, #8b1a1a 70%, transparent)"
+          style="background: linear-gradient(90deg, transparent, var(--color-blood) 30%, var(--color-emberlit) 50%, var(--color-blood) 70%, transparent)"
         ></div>
 
         <div class="absolute bottom-3 left-4 right-4">
@@ -150,7 +150,7 @@ function onStoryDone(outcome?: Outcome) {
           class="mb-3 flex items-center gap-3 rounded-lg border border-blood/50 bg-blood/10 px-3 py-2"
         >
           <span class="chip chip-ember shrink-0 animate-dangerPulse">主线倒计时</span>
-          <div class="h-2 flex-1 overflow-hidden rounded bg-black/50">
+          <div class="h-2 flex-1 overflow-hidden rounded bg-scrim-dock">
             <div
               class="h-full bg-blood transition-[width] duration-1000 ease-linear"
               :style="{ width: (timeLeft / encTimer) * 100 + '%' }"
@@ -161,7 +161,7 @@ function onStoryDone(outcome?: Outcome) {
         <!-- 原生 NPC -->
         <div
           v-if="npc"
-          class="mb-4 flex items-center gap-3 rounded-xl border p-3"
+          class="mb-4 flex items-center gap-3 rounded-card border p-3"
           :class="
             npc.kind === 'threat'
               ? 'border-blood/60 animate-dangerPulse'
@@ -171,8 +171,8 @@ function onStoryDone(outcome?: Outcome) {
           "
           :style="
             npc.kind === 'threat'
-              ? 'background:linear-gradient(90deg,rgba(139,26,26,.22),rgba(13,11,16,.5))'
-              : 'background:linear-gradient(90deg,rgba(43,47,54,.38),rgba(13,11,16,.5))'
+              ? 'background:linear-gradient(90deg,rgb(var(--rgb-blood) / .22),rgb(var(--rgb-ash) / .5))'
+              : 'background:linear-gradient(90deg,rgb(var(--rgb-steel) / .38),rgb(var(--rgb-ash) / .5))'
           "
         >
           <div
@@ -214,7 +214,7 @@ function onStoryDone(outcome?: Outcome) {
         <!-- 对话演出 -->
         <div
           v-if="enc?.dialogue && !dialogueDone"
-          class="mb-4 overflow-hidden rounded-xl border border-rust/70 bg-black/25"
+          class="mb-4 overflow-hidden rounded-card border border-rust/70 bg-scrim-panel"
         >
           <DialogueBox :lines="enc.dialogue" @finished="dialogueDone = true" :show-choices="false" />
         </div>
