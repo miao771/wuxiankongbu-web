@@ -133,7 +133,13 @@ export const SCENARIO_TRACK: Record<string, Track> = {
   // 以下仅决定其探索/叙事期的基调。
   transformers: 'horror', // 复制体揭示（「检测到重复实例」）+ 恶魔队团战；探索期走 horror 比通用 explore 更贴「另一个自己」的冷惧
   dbz: 'doom', // 来源披露第一跳（实例化工业）+ 造物级单体 Boss；探索期走 doom 比 explore 更贴工业史诗的重量
-  shushan: 'final' // 第二跳揭示（圣人落子）+ 虚空，纯叙事无战斗；走 final 收束调性，与终章三幕衔接
+  shushan: 'final', // 第二跳揭示（圣人落子）+ 虚空，纯叙事无战斗；走 final 收束调性，与终章三幕衔接
+  // —— 规则系 side-content 扩展副本（X-20 / SIDE_SCENARIOS，不入 MISSION_ORDER、不触发收编与真相链）——
+  // 此前缺条目 → 探索期静默回退通用 explore（与 v1.5 修复 transformers/dbz/shushan 同一类缺口）。
+  // 三者均为规则系/心理向：traiter/cognito 显式改走 horror（同伴信任危机 / 认知扭曲的冷惧），不再静默吃 explore 默认值。
+  maze: 'explore', // 迷宫：物理导航张力（本就等同 explore 回退，显式声明以免将来改默认时误伤）
+  traiter: 'horror', // 背叛者：同伴即威胁的冷惧（social-deduction 心理不安，区别于通用 explore）
+  cognito: 'horror' // 认知：认知/感知扭曲的规则系心理恐怖（与 death/juon 同族）
 }
 
 /** 副本内阶段：探索 / 强制战棋 Boss / 团战。 */
