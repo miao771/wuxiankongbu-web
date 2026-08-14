@@ -178,6 +178,27 @@ export const usePlayerStore = defineStore('player', {
       p.rewardPoints -= ATTR_BUY_COST
       p.attributes[attr] += 1
     },
+    // 内部：施加/切换血统（撤销旧 bonus + 施加新 bonus + 夹 MAX_ATTR），不扣点
+    // 供 buyBloodline（兑换中心）与 useItem（纳戒血清）复用，杜绝旧 bonus 累积与击穿 MAX_ATTR
+    applyBloodline(id: string) {
+      const p = this.player
+      const old = findBloodline(p.bloodline ?? '')
+      if (old?.bonus) {
+        for (const k in old.bonus) {
+          const key = k as AttrKey
+          p.attributes[key] = Math.max(0, (p.attributes[key] ?? 0) - (old.bonus[key as AttrKey] ?? 0))
+        }
+      }
+      const b = findBloodline(id)
+      if (!b) return
+      p.bloodline = id
+      if (b.bonus) {
+        for (const k in b.bonus) {
+          const key = k as AttrKey
+          p.attributes[key] = Math.min(MAX_ATTR, (p.attributes[key] ?? 0) + (b.bonus[key as AttrKey] ?? 0))
+        }
+      }
+    },
     buyBloodline(id: string) {
       const b = findBloodline(id)
       const p = this.player
@@ -187,8 +208,7 @@ export const usePlayerStore = defineStore('player', {
         return this.flash('奖励点 / 支线剧情不足')
       p.rewardPoints -= b.cost.points
       p.branchPoints -= b.cost.branch
-      p.bloodline = id
-      if (b.bonus) for (const k in b.bonus) p.attributes[k as AttrKey] += b.bonus[k as AttrKey]! ?? 0
+      this.applyBloodline(id)
     },
     buySkill(id: string) {
       const s = findSkill(id)
