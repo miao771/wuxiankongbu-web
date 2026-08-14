@@ -62,7 +62,7 @@ export function initWorldTeams(): TeamLedger[] {
 }
 
 // 各队伍在"自己的"恐怖片里循环（与玩家不同步，但按周期数同频推进）
-const MOVIE_POOL = ['re', 'alien', 'juon', 'jurassic', 'mummy', 'death', 're2', 'starship', 'lotr', 'terminator']
+const MOVIE_POOL = ['re', 'alien', 'juon', 'jurassic', 'mummy', 'death', 're2', 'starship', 'lotr']
 function pickMovie(cycles: number, id: string): string {
   // 用 id 哈希错位，让各队"看"不同的电影
   const seed = (id.charCodeAt(0) + id.charCodeAt(id.length - 1)) % MOVIE_POOL.length
@@ -176,7 +176,7 @@ export function teamIntel(t: TeamLedger): TeamIntel {
 const MOVIE_DAYS: Record<string, number> = {
   re: 3, alien: 2, juon: 4, jurassic: 2, mummy: 5, death: 1,
   re2: 3, re3: 3, alien2: 2, starship: 6, lotr: 7, transformers: 2,
-  dbz: 1, terminator: 2, nightmare: 3, shushan: 5, final: 0
+  dbz: 1, shushan: 5, final: 0
 }
 export function movieDays(scenarioId: string | null | undefined): number {
   if (!scenarioId) return 0

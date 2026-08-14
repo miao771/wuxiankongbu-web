@@ -182,8 +182,8 @@ export const DUNGEONS: LoreDungeon[] = [
   { id: 'lotr', title: '魔戒', order: 11, type: '团战', sideTask: '护送魔戒', note: '大规模团战舞台。' },
   { id: 'transformers', title: '变形金刚', order: 12, type: '团战', sideTask: '摧毁火种源', note: '团战 vs 恶魔队（核心高潮）。' },
   { id: 'dbz', title: '龙珠', order: 13, type: '团战', sideTask: '集齐龙珠', note: '恶魔队内部场景。' },
-  { id: 'terminator', title: '终结者', order: 14, type: '副本', sideTask: '保护约翰', note: '未来战场。' },
-  { id: 'nightmare', title: '猛鬼街', order: 15, type: '副本', sideTask: '唤醒弗莱迪', note: '梦境规则战。' },
+  { id: 'terminator', title: '终结者', order: 14, type: '副本', sideTask: '保护约翰', note: '已吸收进 transformers（按 story.ts fd513d1 口径，不单独实装）。' },
+  { id: 'nightmare', title: '猛鬼街', order: 15, type: '副本', sideTask: '唤醒弗莱迪', note: '已吸收进 transformers（按 story.ts fd513d1 口径，不单独实装）。' },
   { id: 'shushan', title: '蜀山 / 修真界', order: 16, type: '团战', sideTask: '问鼎修真', note: '终局 vs 天神队。' },
   { id: 'final', title: '最终战 / 洪荒圣人层', order: 17, type: '团战', sideTask: '超脱盒子', note: '终局 BOSS 层（鸿钧等）。' }
 ]
