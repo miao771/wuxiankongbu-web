@@ -287,6 +287,28 @@ export const usePlayerStore = defineStore('player', {
         this.flash(`使用 ${def.name}，${def.attr} +${def.value}`)
         return true
       }
+      // 血统血清：注入即切换血统（已付购买价，不再扣点），复用 applyBloodline 撤销旧 bonus + 夹 MAX_ATTR
+      if (def.category === 'serum' && def.bloodlineId) {
+        if (p.bloodline === def.bloodlineId) { this.flash('已拥有该血统'); return false }
+        this.removeItem(defId, 1)
+        this.applyBloodline(def.bloodlineId)
+        const bl = findBloodline(def.bloodlineId)
+        this.flash(`注入 ${bl?.name ?? def.name}，血统已改变！`)
+        return true
+      }
+      // 技能媒介：习得技能（已付购买价，不再扣点）
+      if (def.category === 'skillbook' && def.learnSkill) {
+        if (p.skills.includes(def.learnSkill)) { this.flash('已习得该技能'); return false }
+        this.removeItem(defId, 1)
+        p.skills.push(def.learnSkill)
+        this.flash(`习得 ${def.name}，掌握新技能！`)
+        return true
+      }
+      // 武器：明确指引而非静默吞（战棋暂无武器槽系统，引导至兑换中心装备处）
+      if (def.category === 'weapon') {
+        this.flash(`${def.name} 已存入纳戒——请于兑换中心装备处装备，战棋中生效`)
+        return false
+      }
       this.flash(`${def.name} 需在兑换中心 / 装备处使用`)
       return false
     },

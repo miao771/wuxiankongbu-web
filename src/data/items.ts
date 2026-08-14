@@ -22,15 +22,15 @@ export const ITEMS: ItemDef[] = [
   { id: 'cross', name: '重生十字章', desc: '死亡时自动复活一次（每副本限一次）。', cost: { points: 1500, branch: 2 }, effect: '复活', category: 'consumable', rarity: 'legendary', combatUsable: true, effectKind: 'revive', value: 50, stack: false, icon: '/assets/items/cross.png' },
 
   // ===== 血统药剂（注入改变血统）=====
-  { id: 'serum_alien', name: '异形基因液', desc: '注入异形血统：强酸血液、外骨骼与猎杀本能。', cost: { points: 2000, branch: 2 }, effect: '异形血统', category: 'serum', rarity: 'epic', combatUsable: false, icon: '/assets/items/serum_alien.png' },
-  { id: 'serum_vampire', name: '血族之血', desc: '注入血族血统：噬血恢复，力量体质大涨。', cost: { points: 1500, branch: 1 }, effect: '血族血统', category: 'serum', rarity: 'epic', combatUsable: false, icon: '/assets/items/serum_vampire.png' },
-  { id: 'serum_elf', name: '精灵之泉', desc: '注入精灵血统：敏捷与感知超群，弓箭天赋。', cost: { points: 1200, branch: 1 }, effect: '精灵血统', category: 'serum', rarity: 'rare', combatUsable: false, icon: '/assets/items/serum_elf.png' },
-  { id: 'serum_demon', name: '恶魔原血', desc: '注入恶魔血统：召唤业火，精神抗性增强（心魔滋长）。', cost: { points: 1800, branch: 2 }, effect: '恶魔血统', category: 'serum', rarity: 'epic', combatUsable: false, icon: '/assets/items/serum_demon.png' },
+  { id: 'serum_alien', name: '异形基因液', desc: '注入异形血统：强酸血液、外骨骼与猎杀本能。', cost: { points: 2000, branch: 2 }, effect: '异形血统', category: 'serum', rarity: 'epic', combatUsable: false, bloodlineId: 'alien', icon: '/assets/items/serum_alien.png' },
+  { id: 'serum_vampire', name: '血族之血', desc: '注入血族血统：噬血恢复，力量体质大涨。', cost: { points: 1500, branch: 1 }, effect: '血族血统', category: 'serum', rarity: 'epic', combatUsable: false, bloodlineId: 'vampire', icon: '/assets/items/serum_vampire.png' },
+  { id: 'serum_elf', name: '精灵之泉', desc: '注入精灵血统：敏捷与感知超群，弓箭天赋。', cost: { points: 1200, branch: 1 }, effect: '精灵血统', category: 'serum', rarity: 'rare', combatUsable: false, bloodlineId: 'elf', icon: '/assets/items/serum_elf.png' },
+  { id: 'serum_demon', name: '恶魔原血', desc: '注入恶魔血统：召唤业火，精神抗性增强（心魔滋长）。', cost: { points: 1800, branch: 2 }, effect: '恶魔血统', category: 'serum', rarity: 'epic', combatUsable: false, bloodlineId: 'demon', icon: '/assets/items/serum_demon.png' },
 
   // ===== 技能媒介 =====
-  { id: 'book_neigong', name: '内力心法', desc: '习得内力：强化肉体与恢复，可外放伤敌。', cost: { points: 600, branch: 0 }, effect: '内力', category: 'skillbook', rarity: 'rare', combatUsable: false, icon: '/assets/items/book_neigong.png' },
-  { id: 'book_bomb', name: '炸弹制作手册', desc: '习得炸弹制作：制造高爆装置，范围杀伤。', cost: { points: 700, branch: 0 }, effect: '炸弹', category: 'skillbook', rarity: 'rare', combatUsable: false, icon: '/assets/items/book_bomb.png' },
-  { id: 'book_qinggong', name: '轻功秘籍', desc: '习得轻功：身法如风，闪避与位移提升。', cost: { points: 500, branch: 0 }, effect: '轻功', category: 'skillbook', rarity: 'rare', combatUsable: false, icon: '/assets/items/book_qinggong.png' },
+  { id: 'book_neigong', name: '内力心法', desc: '习得内力：强化肉体与恢复，可外放伤敌。', cost: { points: 600, branch: 0 }, effect: '内力', category: 'skillbook', rarity: 'rare', combatUsable: false, learnSkill: 'neigong', icon: '/assets/items/book_neigong.png' },
+  { id: 'book_bomb', name: '炸弹制作手册', desc: '习得炸弹制作：制造高爆装置，范围杀伤。', cost: { points: 700, branch: 0 }, effect: '炸弹', category: 'skillbook', rarity: 'rare', combatUsable: false, learnSkill: 'bomb', icon: '/assets/items/book_bomb.png' },
+  { id: 'book_qinggong', name: '轻功秘籍', desc: '习得轻功：身法如风，闪避与位移提升。', cost: { points: 500, branch: 0 }, effect: '轻功', category: 'skillbook', rarity: 'rare', combatUsable: false, learnSkill: 'qinggong', icon: '/assets/items/book_qinggong.png' },
 
   // ===== 制造材料（喂给制造工坊）=====
   { id: 'mat_bio', name: '生化人零件', desc: '拼装生化人随从的躯体部件。', cost: { points: 300, branch: 0 }, effect: '材料', category: 'material', rarity: 'common', combatUsable: false, stack: true, icon: '/assets/items/mat_bio.png' },

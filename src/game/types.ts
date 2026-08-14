@@ -47,6 +47,8 @@ export interface ItemDef {
   value?: number // 效果数值（治疗量 / 复活后生命百分比）
   stack?: boolean // 是否可叠加数量
   attr?: AttrKey // 当 effectKind==='attr' 时作用的属性
+  bloodlineId?: string // 当 category==='serum' 时，注入的目标血统 id
+  learnSkill?: string // 当 category==='skillbook' 时，习得的技能 id
   icon?: string // 纳戒物品图标路径（public/assets/items/{id}.png），缺失时自动回退文字布局
 }
 
