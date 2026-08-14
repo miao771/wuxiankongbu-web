@@ -41,7 +41,7 @@ function membersFor(teamId: string) {
       role: c.role,
       personality: c.note,
       archetype: DEMON_ARCHETYPE[c.id] ?? 'balanced',
-      quote: ''
+      quote: c.quote ?? ''
     }))
   }
   const t = OTHER_TEAMS.find((x) => x.id === teamId)

@@ -66,6 +66,7 @@ export interface LoreChar {
   name: string
   role: string
   note: string
+  quote?: string // 与玩家对峙 / 闲聊时的代表台词（镜像回廊 demon 五镜，X-28）
 }
 
 // 中洲队核心成员
@@ -90,11 +91,11 @@ export const ZHONGZHOU_CHARS: LoreChar[] = [
 
 // 恶魔队镜像（中洲的负面版）
 export const DEMON_CHARS: LoreChar[] = [
-  { id: 'd_zhengzha', team: 'demon', name: '复制体郑吒', role: '镜像队长', note: '郑吒的负面特质放大版，更冷酷嗜杀。' },
-  { id: 'd_chuxuan', team: 'demon', name: '复制体楚轩', role: '镜像智将', note: '楚轩的复制体，算计更深。' },
-  { id: 'd_zhaoyingkong', team: 'demon', name: '复制体赵樱空', role: '镜像刺客', note: '心魔更重的刺客。' },
-  { id: 'd_zhangheng', team: 'demon', name: '复制体张恒', role: '镜像弓手', note: '失去软弱的弓手。' },
-  { id: 'd_lingdian', team: 'demon', name: '复制体零点', role: '镜像狙击', note: '无情的狙击机器。' }
+  { id: 'd_zhengzha', team: 'demon', name: '复制体郑吒', role: '镜像队长', note: '郑吒的负面特质放大版，更冷酷嗜杀。', quote: '力量不需要理由。你们每一次犹豫，都是在替我们磨刀。' },
+  { id: 'd_chuxuan', team: 'demon', name: '复制体楚轩', role: '镜像智将', note: '楚轩的复制体，算计更深。', quote: '最优解从来只有一个。我们只是比你先承认了这一点。' },
+  { id: 'd_zhaoyingkong', team: 'demon', name: '复制体赵樱空', role: '镜像刺客', note: '心魔更重的刺客。', quote: '影子不会怕黑。你缩在同伴身后时，我们已经习惯独自走进去。' },
+  { id: 'd_zhangheng', team: 'demon', name: '复制体张恒', role: '镜像弓手', note: '失去软弱的弓手。', quote: '软弱是射不中目标时的借口。我们把它扔了，所以箭不会再偏。' },
+  { id: 'd_lingdian', team: 'demon', name: '复制体零点', role: '镜像狙击', note: '无情的狙击机器。', quote: '扣下扳机之前，我不会去想谁在准星里。想，就慢了。' }
 ]
 
 // 其它队代表（用于酒吧幻影 NPC / 团战情报）
