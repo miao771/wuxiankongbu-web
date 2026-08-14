@@ -287,7 +287,7 @@ SCENARIOS.push({
   id: 're2',
   title: '生化危机2 · 追踪者',
   theme: '燃烧的浣熊市 · 生化炼狱',
-  bg: '/assets/bg/re_mansion.png',
+  bg: '/assets/bg/re2_city.png',
   intro:
     '主神：「副本载入：生化危机2。主线任务：取得 G 病毒样本并撤离浣熊市。支线任务：救出被困的记者。失败——抹杀。」',
   natives: [
@@ -625,7 +625,7 @@ SCENARIOS.push({
   id: 'alien2',
   title: '异形2 · 异形女王',
   theme: '太空殖民星 · 母巢猎杀',
-  bg: '/assets/bg/alien_nest.png',
+  bg: '/assets/bg/alien2_hive.png',
   intro:
     '主神：「副本载入：异形2。主线任务：摧毁母巢并护送幸存陆战队员撤离。支线任务：救出幸存的殖民陆战队员。失败——抹杀。」',
   natives: [
@@ -937,7 +937,7 @@ SCENARIOS.push({
   id: 'starship',
   title: '星河战队 · 虫潮',
   theme: '克兰达夫行星 · 虫海炼狱',
-  bg: '/assets/bg/alien_nest.png',
+  bg: '/assets/bg/starship_bug.png',
   intro:
     '主神：「副本载入：星河战队。主线任务：在虫潮中歼灭虫巢核心，并击溃同期投放的印洲队。支线任务：保护新生宿主。失败——抹杀。」',
   natives: [
@@ -1252,7 +1252,7 @@ SCENARIOS.push({
   id: 'lotr',
   title: '魔戒 · 末日火山',
   theme: '中土 · 末日裂隙',
-  bg: '/assets/bg/mummy.png',
+  bg: '/assets/bg/lotr_doom.png',
   intro:
     '主神：「副本载入：魔戒。主线任务：护送魔戒至末日裂隙销毁，并击溃同期投放的天神队。支线任务：唤醒树须。失败——抹杀。」',
   natives: [
@@ -3051,7 +3051,7 @@ SCENARIOS.push({
   id: 'transformers',
   title: '变形金刚 · 火种源',
   theme: '铸造之城 · 复制与共鸣',
-  // bg: '/assets/bg/transformers_city.png'  // [A-07 止血] 该背景图美术未产出，先走默认底色 #1a1218；transformers_city.png 到货后立即切回此行
+  bg: '/assets/bg/transformers_city.png',  // [QA-14 闭环] 美术 transformers_city.png 已落盘，接回专属底图，消除「赛博坦废墟作战背景却是主神空间光球」
   intro:
     '主神：「副本载入：变形金刚。主线任务——（沉默数秒）……去见一见你们自己。失败——抹杀。」',
   natives: [
