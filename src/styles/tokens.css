@@ -60,6 +60,15 @@
   /* —— 科技 / 信息 —— */
   --rgb-frost:    90 169 214;   /* #5aa9d6 科技 / 主神 / 精神力 */
 
+  /* —— 数字荒漠绿（主神网格 / 数字雨 / 系统提示）——
+     2026-08-14 追认（视觉总监 · A-TK-CONV 收敛巡检 #3）：
+     MenuView 主菜单、MatrixRain 数字雨、PrologueView 系统播报三处长期使用
+     高饱和荧光绿 / 薄荷青，语义为「主神系统的机械之声」，与 jade（生存 /
+     治疗）语义不同、饱和度也远高，无法由 jade 派生。按既有 §2.1 追认惯例
+     （已上线且经多组件验证者立为正典），补入色板成为第 19 / 20 号色。 */
+  --rgb-neon:     54 255 140;   /* #36ff8c 主神终端荧光绿（菜单 / 数字雨） */
+  --rgb-mint:     98 240 192;   /* #62f0c0 系统播报薄荷青（序章广播） */
+
   /* —— 文字 —— */
   --rgb-bone:     232 224 232;  /* #e8e0e8 正文 / 主要文字 / 图标亮态 */
   --rgb-dust:     158 148 160;  /* #9e94a0 次要文字 / 禁用态 / 描述 */
@@ -81,6 +90,8 @@
   --color-goldlit: rgb(var(--rgb-goldlit));
   --color-jade:    rgb(var(--rgb-jade));
   --color-frost:   rgb(var(--rgb-frost));
+  --color-neon:    rgb(var(--rgb-neon));
+  --color-mint:    rgb(var(--rgb-mint));
   --color-bone:    rgb(var(--rgb-bone));
   --color-dust:    rgb(var(--rgb-dust));
 
