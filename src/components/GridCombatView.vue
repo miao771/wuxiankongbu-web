@@ -7,6 +7,7 @@ import { hexPixel, HEX_SIZE, key } from '../game/hex'
 import { ABILITIES } from '../data/abilities'
 import { HAZARDS } from '../data/hazards'
 import { findItem } from '../data/items'
+import { portrait } from '../data/portraits'
 import { XINMO } from '../data/balance'
 import {
   COMBAT_VOICE,
@@ -36,6 +37,15 @@ const unrestFlash = ref(false) // 心魔失控：紫罗兰 vignette 一闪（WOR
 // 本组件只做「事件 → beat 取词 → DialogueBox 浮现」，不新增台词、不改战斗判定。
 // beat 判据全部来自结构化 fx 事件流（combatGame.ts 的 by/to 施为者/受体 id）。
 const NARRATION_PORTRAIT = '/assets/bg/lordgod.png'
+// 心魔专属立绘（QA-10 engine 协作部分）：美术已交付 /assets/npcs/phantom_unbound.png 并注册
+// portraits.ts `phantom_unbound`，但战斗低语此前一律复用主神占位（dialogues.ts:414 注释所述
+// 「心魔无专属立绘」已过时）。表现层统一改走注册表，dialogues 内容常量不动（plot 权属）。
+const XINMO_PORTRAIT = portrait('phantom_unbound', 'combat')
+// 把心魔说话人的行换成专属立绘；返回新对象，绝不原地改 dialogues 导出的常量。
+function withXinmoPortrait(lines?: DialogueLine[]): DialogueLine[] | undefined {
+  if (!lines) return lines
+  return lines.map((l) => (l.speaker === '心魔' ? { ...l, portrait: XINMO_PORTRAIT } : l))
+}
 const voiceQueue = ref<DialogueLine[][]>([])
 const voiceNow = ref<DialogueLine[] | null>(null)
 const voiceOff = ref(false) // 玩家一键关掉本场演出（不影响战斗结算）
@@ -68,7 +78,7 @@ function tryFinishCombat() {}
 // 心魔战斗低语：仅心魔已点燃（≥ XINMO.fuelThreshold）时浮现
 function queueXinmoVoice() {
   if ((game.player.xinmo ?? 0) < XINMO.fuelThreshold) return
-  queueBeat('xinmoInCombat', COMBAT_VOICE.xinmoInCombat)
+  queueBeat('xinmoInCombat', withXinmoPortrait(COMBAT_VOICE.xinmoInCombat))
 }
 // 基因锁突破（X-24）：玩家视角短句 + 四/五阶旁白 + 心魔联动段（爆发演出之后）
 function queueGeneLockVoice(tier: number) {
@@ -78,7 +88,7 @@ function queueGeneLockVoice(tier: number) {
   }
   if ((game.player.xinmo ?? 0) >= XINMO.fuelThreshold) {
     for (const t of XINMO_COMBAT_BREAK[tier] ?? []) {
-      lines.push({ speaker: '心魔', portrait: NARRATION_PORTRAIT, text: t, side: 'left' })
+      lines.push({ speaker: '心魔', portrait: XINMO_PORTRAIT, text: t, side: 'left' })
     }
   }
   queueBeat('geneLockBreak', lines)
