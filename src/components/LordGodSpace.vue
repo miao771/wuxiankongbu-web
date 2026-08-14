@@ -160,7 +160,8 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[214px_1fr]">
+  <!-- 超宽屏（≥1536px）给枢纽一个内容上限并居中：全宽布局下若任其拉满 4K，卡片会散成一排孤岛 -->
+  <div class="grid gap-4 lg:grid-cols-[214px_1fr] 2xl:mx-auto 2xl:w-full 2xl:max-w-[1840px]">
     <!-- ================= 左：区域导航 =================
          A-16 #6：移动态进入次级房间时导航整体让位（内容全屏），改由内容区顶部「返回广场」回退 -->
     <aside v-if="!isMobile || room === 'square'" class="panel self-start p-3 lg:sticky lg:top-4">
@@ -295,7 +296,7 @@ onUnmounted(() => { if (rumorTimer) clearInterval(rumorTimer) })
               >
                 <!-- 封面 -->
                 <div
-                  class="h-28 w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+                  class="h-28 w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-105 lg:h-36 2xl:h-44"
                   :style="assigned.bg ? { backgroundImage: `url(${assigned.bg})` } : { background: 'color-mix(in srgb, var(--color-coal) 78%, var(--color-rust))' }"
                 ></div>
                 <div

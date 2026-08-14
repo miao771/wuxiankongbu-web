@@ -55,7 +55,9 @@ export interface ZoneMapModel {
 const COL_W = 168
 const ROW_H = 92
 const PAD_X = 56
-const PAD_Y = 48
+/** 上下留白不对称：节点下方还要放标题(+15)与 zone(+28) 两行标签，否则末行文字被画布裁掉 */
+const PAD_TOP = 40
+const PAD_BOTTOM = 58
 
 /** 一个遭遇的全部出边（去重）。这是副本空间的"门" */
 export function outEdges(enc: Encounter): { to: string; kind: MapEdge['kind'] }[] {
@@ -165,7 +167,8 @@ export function buildZoneMap({ scenario: sc, player, currentId, visited }: ZoneM
   const maxDepth = Math.max(0, ...[...lanes.keys()])
   const maxLane = Math.max(1, ...[...lanes.values()].map((a) => a.length))
   const width = PAD_X * 2 + maxDepth * COL_W
-  const height = PAD_Y * 2 + (maxLane - 1) * ROW_H
+  const spanY = (maxLane - 1) * ROW_H
+  const height = PAD_TOP + spanY + PAD_BOTTOM
 
   const nodes: MapNode[] = sc.encounters.map((enc) => {
     const d = depth.get(enc.id) ?? 0
@@ -192,7 +195,8 @@ export function buildZoneMap({ scenario: sc, player, currentId, visited }: ZoneM
       depth: d,
       lane,
       x: PAD_X + d * COL_W,
-      y: PAD_Y + (lane - (laneArr.length - 1) / 2) * ROW_H + (height - PAD_Y * 2) / 2,
+      // 层内垂直居中：以整图纵向跨度中线为轴，让分叉左右对称展开
+      y: PAD_TOP + spanY / 2 + (lane - (laneArr.length - 1) / 2) * ROW_H,
       revealed
     }
   })

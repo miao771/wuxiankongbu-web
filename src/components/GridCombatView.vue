@@ -471,7 +471,12 @@ function useHealItem() {
     />
     <div class="absolute inset-0 bg-gradient-to-b from-scrim-strong via-scrim-panel to-scrim-strong" />
 
-    <div class="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col gap-3 px-4 py-4">
+    <!--
+      棋盘容器：此前锁 max-w-6xl(1152px)，扣掉 260px 侧栏后棋盘实宽仅 ~870px，
+      7×6 六边形被压成"小棋盘"。改为吃满可用宽、超宽屏留 1700px 上限（再宽会让
+      单位间距远到读不出战术关系）。
+    -->
+    <div class="relative z-10 mx-auto flex min-h-screen w-full max-w-[1700px] flex-col gap-3 px-3 py-4 sm:px-4">
       <!-- 顶栏 -->
       <header class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -519,7 +524,7 @@ function useHealItem() {
         </div>
       </header>
 
-      <div class="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-[1fr_260px]">
+      <div class="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-[1fr_260px] 2xl:grid-cols-[1fr_320px]">
         <!-- 棋盘 -->
         <div class="relative flex flex-col rounded-lg border border-faint bg-scrim-panel p-2">
           <div ref="boardEl" class="relative w-full" :style="{ aspectRatio: `${bounds.w} / ${bounds.h}` }">

@@ -96,7 +96,11 @@ function done() {
 <template>
   <div
     class="panel panel-psi overflow-hidden"
-    :class="immersive ? 'story-immersive flex w-full flex-col' : 'mx-auto max-w-3xl'"
+    :class="
+      immersive
+        ? 'story-immersive mx-auto flex w-full max-w-[1160px] flex-col'
+        : 'mx-auto max-w-3xl'
+    "
   >
     <p v-if="inkError" class="border-b border-blood/50 px-4 py-2 text-[11px] text-blood">
       ink 脚本编译失败，已回退：{{ inkError }}
