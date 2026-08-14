@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "typecheck": "vue-tsc --noEmit",
+    "smoke:dev": "node scripts/dev_smoke.mjs",
+    "gate": "node scripts/qa_check.mjs --build",
     "init-hooks": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
