@@ -292,5 +292,88 @@ export const SCENARIO_HAZARDS: Record<string, HazardLayout[]> = {
     { col: 4, row: 3, kind: 'lava' },
     { col: 2, row: 3, kind: 'ridge' },
     { col: 5, row: 2, kind: 'lava' }
+  ],
+
+  // 变形金刚·赛博坦废墟：废铁场(爆炸车辆) + 燃料罐(爆炸) + 金属脊掩体 + 松动废铁(滚石)
+  transformers: [
+    { col: 2, row: 0, kind: 'wreck' },
+    { col: 4, row: 1, kind: 'fuelcan' },
+    { col: 5, row: 2, kind: 'wreck' },
+    { col: 1, row: 2, kind: 'ridge' },
+    { col: 3, row: 3, kind: 'crate' },
+    { col: 5, row: 3, kind: 'fuelcan' },
+    { col: 4, row: 4, kind: 'ridge' },
+    { col: 6, row: 2, kind: 'boulder' }
+  ],
+  // 龙珠·天下武道会 / 赛亚人：滚石隘口 + 瓦砾 + 岩脊交叉掩体 + 武道石像 + 竞技火盆
+  dbz: [
+    { col: 2, row: 0, kind: 'boulder' },
+    { col: 4, row: 1, kind: 'boulder' },
+    { col: 1, row: 2, kind: 'rubble' },
+    { col: 3, row: 2, kind: 'ridge' },
+    { col: 5, row: 2, kind: 'statue' },
+    { col: 2, row: 3, kind: 'brazier' },
+    { col: 4, row: 4, kind: 'statue' },
+    { col: 6, row: 3, kind: 'rubble' }
+  ],
+  // 蜀山·二次飞升：岩脊(山势) + 仙山石俑掩体 + 滚石 + 镜湖偏折(镜面阵法)
+  shushan: [
+    { col: 2, row: 0, kind: 'ridge' },
+    { col: 4, row: 1, kind: 'ridge' },
+    { col: 1, row: 2, kind: 'statue' },
+    { col: 3, row: 2, kind: 'boulder' },
+    { col: 5, row: 2, kind: 'mirror' },
+    { col: 2, row: 3, kind: 'rubble' },
+    { col: 5, row: 3, kind: 'mirror' },
+    { col: 4, row: 4, kind: 'statue' }
+  ],
+  // 终章·终局战场：熔岩主导 + 废铁/燃料(爆炸) + 岩脊石俑掩体 + 滚石瓦砾，密度拉满
+  final: [
+    { col: 2, row: 0, kind: 'lava' },
+    { col: 4, row: 1, kind: 'wreck' },
+    { col: 5, row: 1, kind: 'lava' },
+    { col: 1, row: 2, kind: 'ridge' },
+    { col: 3, row: 2, kind: 'fuelcan' },
+    { col: 5, row: 2, kind: 'statue' },
+    { col: 2, row: 3, kind: 'boulder' },
+    { col: 4, row: 3, kind: 'rubble' },
+    { col: 6, row: 3, kind: 'wreck' },
+    { col: 1, row: 3, kind: 'lava' },
+    { col: 3, row: 4, kind: 'fuelcan' },
+    { col: 5, row: 4, kind: 'ridge' },
+    { col: 3, row: 3, kind: 'bugbomb' }
+  ],
+  // 规则系·迷宫：镜面迷宫(镜面) + 岩脊掩体 + 石像 + 滚石 + 瓦砾，空间叙事呼应「路径试炼」
+  maze: [
+    { col: 2, row: 0, kind: 'mirror' },
+    { col: 4, row: 1, kind: 'ridge' },
+    { col: 1, row: 2, kind: 'statue' },
+    { col: 3, row: 2, kind: 'boulder' },
+    { col: 5, row: 2, kind: 'mirror' },
+    { col: 2, row: 3, kind: 'rubble' },
+    { col: 4, row: 3, kind: 'ridge' },
+    { col: 5, row: 4, kind: 'statue' }
+  ],
+  // 规则系·博弈(叛徒)：集装箱/家具掩体 + 心象镜面 + 石像，呼应「信任与背叛」主题
+  traiter: [
+    { col: 2, row: 0, kind: 'crate' },
+    { col: 4, row: 1, kind: 'mirror' },
+    { col: 1, row: 2, kind: 'furniture' },
+    { col: 3, row: 2, kind: 'statue' },
+    { col: 5, row: 2, kind: 'ridge' },
+    { col: 2, row: 3, kind: 'mirror' },
+    { col: 4, row: 3, kind: 'crate' },
+    { col: 5, row: 4, kind: 'furniture' }
+  ],
+  // 规则系·认知：镜面(镜像自我) + 吊灯 + 通风口 + 滚石 + 岩脊，呼应「心智试炼」
+  cognito: [
+    { col: 2, row: 0, kind: 'mirror' },
+    { col: 4, row: 1, kind: 'lantern' },
+    { col: 1, row: 2, kind: 'vent' },
+    { col: 3, row: 2, kind: 'boulder' },
+    { col: 5, row: 2, kind: 'mirror' },
+    { col: 2, row: 3, kind: 'ridge' },
+    { col: 4, row: 3, kind: 'lantern' },
+    { col: 5, row: 4, kind: 'vent' }
   ]
 }
