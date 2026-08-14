@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/miao771/wuxiankongbu-web/actions/workflows/deploy.yml"><img src="https://github.com/miao771/wuxiankongbu-web/actions/workflows/deploy.yml/badge.svg" alt="deploy"/></a>
-  <a href="https://a8699f5ec7684685ab2c7823ea37532c.bj2.agentos-app.net/"><img src="https://img.shields.io/badge/🌐%20在线试玩-AgentOS%20预览-8a5cff?style=flat" alt="试玩"/></a>
+  <a href="https://a8699f5ec7684685ab2c7823ea37532c.app.workbuddy.link/"><img src="https://img.shields.io/badge/🌐%20在线试玩-AgentOS%20预览-8a5cff?style=flat" alt="试玩"/></a>
   <a href="https://miao771.github.io/wuxiankongbu-web/"><img src="https://img.shields.io/badge/📄%20GitHub%20Pages-部署版-2ea043?style=flat" alt="pages"/></a>
 </p>
 
@@ -26,7 +26,7 @@
 
 ## 在线试玩
 
-- **🌐 AgentOS 预览（最新构建）**：<https://a8699f5ec7684685ab2c7823ea37532c.bj2.agentos-app.net/>
+- **🌐 AgentOS 预览（最新构建）**：<https://a8699f5ec7684685ab2c7823ea37532c.app.workbuddy.link/>
 - **📄 GitHub Pages（自动部署）**：<https://miao771.github.io/wuxiankongbu-web/>
 
 ## 核心玩法

@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/miao771/wuxiankongbu-web/actions/workflows/deploy.yml"><img src="https://github.com/miao771/wuxiankongbu-web/actions/workflows/deploy.yml/badge.svg" alt="deploy"/></a>
-  <a href="https://a8699f5ec7684685ab2c7823ea37532c.bj2.agentos-app.net/"><img src="https://img.shields.io/badge/🌐%20Play%20now-AgentOS%20Preview-8a5cff?style=flat" alt="play"/></a>
+  <a href="https://a8699f5ec7684685ab2c7823ea37532c.app.workbuddy.link/"><img src="https://img.shields.io/badge/🌐%20Play%20now-AgentOS%20Preview-8a5cff?style=flat" alt="play"/></a>
   <a href="https://miao771.github.io/wuxiankongbu-web/"><img src="https://img.shields.io/badge/📄%20GitHub%20Pages-Deployed-2ea043?style=flat" alt="pages"/></a>
 </p>
 
@@ -26,8 +26,10 @@
 
 ## Play Online
 
-- **🌐 AgentOS Preview (latest build)**: <https://a8699f5ec7684685ab2c7823ea37532c.bj2.agentos-app.net/>
+- **🌐 AgentOS Preview (latest build)**: <https://a8699f5ec7684685ab2c7823ea37532c.app.workbuddy.link/>
 - **📄 GitHub Pages (auto-deployed)**: <https://miao771.github.io/wuxiankongbu-web/>
+
+> **⚠️ English localization status — partial (opt-in).** The game ships Chinese-first; English is an opt-in toggle in the Lord God Space hub, not the default. Current coverage: **UI ≈86% translated** (25/29 components wired to `$t`) and **17/17 narrative scripts have English versions** (16 copies via P-30, prologue via S-12). Any string without an English entry **falls back to Chinese by design** — the game never breaks or shows blank text, but you may still hit occasional Chinese lines in the newest content. For a fully consistent experience today, play in Chinese.
 
 ## Core Gameplay
 
