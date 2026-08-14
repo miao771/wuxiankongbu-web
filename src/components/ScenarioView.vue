@@ -111,7 +111,7 @@ function onStoryDone(outcome?: Outcome) {
   <div class="panel overflow-hidden p-0">
     <!-- 遭遇挂载的剧情线（ink 式分支） -->
     <div v-if="enc?.story && !storyDone" class="relative border-b border-rust/70">
-      <StoryView :story-id="enc.story" :title="enc.title" @done="onStoryDone" />
+      <StoryView :key="enc.story" :story-id="enc.story" :title="enc.title" @done="onStoryDone" />
     </div>
 
     <!-- 普通遭遇内容 -->
